@@ -1,0 +1,22 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "strutil",
+    srcs = [
+        "case_convert.go",
+        "list_match.go",
+        "menu_icon.go",
+        "split_csv.go",
+        "trim_optional.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/pkg/utils/strutil",
+    visibility = ["//visibility:public"],
+)
+
+go_test(
+    name = "strutil_test",
+    srcs = [
+        "trim_optional_test.go",
+    ],
+    embed = [":strutil"],
+)

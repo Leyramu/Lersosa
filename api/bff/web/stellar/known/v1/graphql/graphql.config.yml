@@ -1,0 +1,11 @@
+schema:
+  - ./schema.graphqls
+
+documents:
+  - ./**/*.graphql
+  - ./**/*.gql
+
+extensions:
+  endpoints:
+    known:
+      url: http://localhost:8001/v1/stellar/known/graphql

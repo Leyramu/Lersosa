@@ -1,0 +1,39 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "ossconfig",
+    srcs = [
+        "oss_config_controller.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/app/bff/web/internal/controller/web/resource/ossconfig",
+    visibility = ["//app/bff/web:__subpackages__"],
+    deps = [
+        "//api/bff/web/resource/ossconfig/v1:ossconfig",
+        "//api/bff/web/resource/ossconfig/v1/graphql/graph",
+        "//api/bff/web/resource/ossconfig/v1/graphql/model",
+        "//api/resource/service/ossconfig/v1:ossconfig",
+        "//app/bff/web/internal/acl/resource/ossconfig/convertor",
+        "//app/bff/web/internal/executor/resource/ossconfig",
+        "//pkg/graphql",
+        "//pkg/security",
+        "@com_github_99designs_gqlgen//graphql/executor",
+        "@org_golang_google_genproto_googleapis_api//httpbody",
+    ],
+)
+
+go_test(
+    name = "ossconfig_test",
+    srcs = [
+        "oss_config_controller_test.go",
+    ],
+    embed = [":ossconfig"],
+    deps = [
+        "//api/bff/web/resource/ossconfig/v1:ossconfig",
+        "//api/resource/service/ossconfig/v1:ossconfig",
+        "//app/bff/web/internal/client/resource",
+        "//app/bff/web/internal/executor/resource/ossconfig",
+        "//pkg/security",
+        "@org_golang_google_genproto_googleapis_api//httpbody",
+        "@org_golang_google_grpc//:grpc",
+    ],
+)

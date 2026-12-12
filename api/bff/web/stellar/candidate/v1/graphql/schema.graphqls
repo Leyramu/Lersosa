@@ -1,0 +1,148 @@
+scalar Time
+
+type Query {
+  stellarCandidates(page: Int!, pageSize: Int!, name: String, typeCode: String, reviewStatus: String, currentStage: String, minScore: Float, randomize: Boolean, onlyUnknown: Boolean, onlyCandidate: Boolean, onlyNoise: Boolean, verifyQueue: Boolean, matchQueue: Boolean): StellarCandidatePage!
+  stellarCandidate(id: ID!): StellarCandidate
+  stellarCandidateMatches(id: ID!): StellarCandidateMatches!
+  stellarCandidateTypes: [StellarCandidateType!]!
+    stellarDiscoveries(page: Int!, pageSize: Int!, statusId: ID, name: String, discoveryStatus: String): StellarDiscoveryPage!
+    stellarHistories(page: Int!, pageSize: Int!, statusId: ID, action: String): StellarHistoryPage!
+}
+
+type Mutation {
+  saveStellarCandidate(metadata: JSON!): Boolean!
+  modifyStellarCandidate(input: StellarCandidateInput!): Boolean!
+  removeStellarCandidates(ids: [ID!]!, requestID: String!): Boolean!
+  markStellarScreening(id: ID!, requestID: String!, direction: String!): Boolean!
+  markStellarReview(id: ID!, requestID: String!, typeCode: String, known: Boolean!): Boolean!
+  verifyStellarFinal(id: ID!, requestID: String!, reviewStatus: String!): Boolean!
+  generateStellarMatches(id: ID!, requestID: String!, limit: Int): Boolean!
+  modifyStellarDiscovery(input: StellarDiscoveryInput!): Boolean!
+}
+
+type StellarCandidate {
+  id: ID!
+  ossID: ID!
+  typeID: ID!
+  typeCode: String!
+  typeName: String!
+  name: String!
+  period: Float
+  dispersionMeasure: Float
+  raDeg: Float
+  decDeg: Float
+  galacticLongitude: Float
+  galacticLatitude: Float
+  surveyName: String
+  score: Float!
+  reviewStatus: String!
+  currentStage: String!
+    delFlag: Boolean!
+  fileName: String!
+  originalName: String!
+  url: String!
+  contentType: String
+  createTime: Time!
+  updateTime: Time!
+}
+
+type StellarCandidatePage {
+  rows: [StellarCandidate!]!
+  total: Int!
+  types: [StellarCandidateType!]!
+}
+
+type StellarCandidateType {
+  typeID: ID!
+  typeCode: String!
+  typeName: String!
+  color: String
+    isEnable: Boolean!
+}
+
+type StellarCandidateMatch {
+  matchID: ID!
+  knownID: ID!
+  knownName: String!
+  sourceCatalog: String!
+  sourceObjectID: String!
+  matchScore: Float!
+  angularDistance: Float!
+  periodDiff: Float!
+  dmDiff: Float!
+  matchReason: String!
+}
+
+type StellarCandidateMatches {
+  rows: [StellarCandidateMatch!]!
+}
+
+input StellarCandidateInput {
+  id: ID!
+  requestID: String!
+  name: String!
+  period: Float
+  dispersionMeasure: Float
+  raDeg: Float
+  decDeg: Float
+  galacticLongitude: Float
+  galacticLatitude: Float
+  surveyName: String
+}
+
+type StellarDiscovery {
+  id: ID!
+    statusId: ID!
+  typeID: ID!
+  name: String
+  provisionalName: String
+  period: Float
+  dispersionMeasure: Float
+  raDeg: Float!
+  decDeg: Float!
+  galacticLongitude: Float
+  galacticLatitude: Float
+  discoveryStatus: String!
+  createTime: Time!
+  updateTime: Time!
+    remark: String
+}
+
+type StellarDiscoveryPage {
+  rows: [StellarDiscovery!]!
+  total: Int!
+}
+
+input StellarDiscoveryInput {
+  id: ID!
+  requestID: String!
+  name: String
+  provisionalName: String
+  period: Float
+  dispersionMeasure: Float
+  raDeg: Float
+  decDeg: Float
+  galacticLongitude: Float
+  galacticLatitude: Float
+  discoveryStatus: String
+    remark: String
+}
+
+type StellarHistory {
+  id: ID!
+    statusId: ID!
+    userId: ID!
+    userName: String
+  action: String!
+  beforeData: String!
+  afterData: String!
+  remark: String
+  createTime: Time!
+}
+
+type StellarHistoryPage {
+  rows: [StellarHistory!]!
+  total: Int!
+}
+
+scalar JSON

@@ -1,0 +1,39 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "convertor",
+    srcs = [
+        "acl.go",
+        "acl_config.go",
+        "acl_payload.go",
+        "aggregate.go",
+        "command_aggregate.go",
+        "composition.go",
+        "entedge.go",
+        "extra.go",
+        "generate.go",
+        "match.go",
+        "model.go",
+        "parse.go",
+        "policy.go",
+        "render.go",
+        "util.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/pkg/codegen/convertor",
+    visibility = ["//visibility:public"],
+)
+
+go_test(
+    name = "convertor_test",
+    srcs = [
+        "aggregate_test.go",
+        "command_aggregate_test.go",
+        "flag_test.go",
+        "generate_test.go",
+        "match_test.go",
+        "parse_test.go",
+        "render_test.go",
+        "util_test.go",
+    ],
+    embed = [":convertor"],
+)

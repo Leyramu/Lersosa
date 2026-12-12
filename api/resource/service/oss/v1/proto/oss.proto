@@ -1,0 +1,29 @@
+syntax = "proto3";
+
+package service.oss.v1.proto;
+
+import "service/oss/v1/proto/oss_save.proto";
+import "service/oss/v1/proto/oss_modify.proto";
+import "service/oss/v1/proto/oss_remove.proto";
+import "service/oss/v1/proto/oss_get.proto";
+import "service/oss/v1/proto/oss_page.proto";
+
+option go_package = "github.com/leyramu/lersosa/api/resource/service/oss/v1;v1";
+
+// 文件服务
+service Oss {
+  // 新增文件
+  rpc SaveOss(stream OssSaveRequest) returns (OssSaveReply) {}
+
+  // 修改文件
+  rpc ModifyOss(OssModifyRequest) returns (OssModifyReply) {}
+
+  // 删除文件
+  rpc RemoveOss(OssRemoveRequest) returns (OssRemoveReply) {}
+
+  // 获取文件
+  rpc GetOss(OssGetRequest) returns (OssGetReply) {}
+
+  // 分页查询文件列表
+  rpc PageOss(OssPageRequest) returns (OssPageReply) {}
+}

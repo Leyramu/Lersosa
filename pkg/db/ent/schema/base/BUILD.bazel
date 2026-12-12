@@ -1,0 +1,21 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "base",
+    srcs = [
+        "audit.go",
+        "bool.go",
+        "enum.go",
+        "id.go",
+        "indexes.go",
+        "version.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/pkg/db/ent/schema/base",
+    visibility = ["//visibility:public"],
+    deps = [
+        "@io_entgo_ent//:ent",
+        "@io_entgo_ent//dialect/entsql",
+        "@io_entgo_ent//schema/field",
+        "@io_entgo_ent//schema/index",
+    ],
+)

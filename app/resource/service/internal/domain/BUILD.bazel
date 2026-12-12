@@ -1,0 +1,18 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "domain",
+    srcs = [
+        "domain.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/app/resource/service/internal/domain",
+    visibility = [
+        "//app/resource/service/cmd/server:__subpackages__",
+        "//app/resource/service/internal:__subpackages__",
+    ],
+    deps = [
+        "//app/resource/service/internal/domain/oss/ability",
+        "//app/resource/service/internal/domain/ossconfig/ability",
+        "@com_github_goforj_wire//:wire",
+    ],
+)

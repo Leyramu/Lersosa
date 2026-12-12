@@ -1,0 +1,79 @@
+syntax = "proto3";
+
+package service.ossconfig.v1.proto;
+
+option go_package = "github.com/leyramu/lersosa/api/resource/service/ossconfig/v1;v1";
+
+import "buf/validate/validate.proto";
+
+// 保存资源配置请求
+message OssConfigSaveRequest {
+  int64 oss_config_id = 1 [
+    (buf.validate.field).int64.gte = 1000000000000000
+  ];
+
+  string config_key = 2 [
+    (buf.validate.field).string.min_len = 1,
+    (buf.validate.field).string.max_len = 20,
+    (buf.validate.field).string.pattern = "[^\\p{Z}\\x{0009}-\\x{000D}\\x{0085}]"
+  ];
+
+  string access_key = 3 [
+    (buf.validate.field).string.min_len = 1,
+    (buf.validate.field).string.max_len = 255,
+    (buf.validate.field).string.pattern = "[^\\p{Z}\\x{0009}-\\x{000D}\\x{0085}]"
+  ];
+
+  string secret_key = 4 [
+    (buf.validate.field).string.min_len = 1,
+    (buf.validate.field).string.max_len = 255,
+    (buf.validate.field).string.pattern = "[^\\p{Z}\\x{0009}-\\x{000D}\\x{0085}]"
+  ];
+
+  string bucket_name = 5 [
+    (buf.validate.field).string.min_len = 1,
+    (buf.validate.field).string.max_len = 255,
+    (buf.validate.field).string.pattern = "[^\\p{Z}\\x{0009}-\\x{000D}\\x{0085}]"
+  ];
+
+  optional string prefix = 6 [
+    (buf.validate.field).string.max_len = 255
+  ];
+
+  string endpoint = 7 [
+    (buf.validate.field).string.min_len = 1,
+    (buf.validate.field).string.max_len = 255,
+    (buf.validate.field).string.pattern = "[^\\p{Z}\\x{0009}-\\x{000D}\\x{0085}]"
+  ];
+
+  optional string domain = 8 [
+    (buf.validate.field).string.max_len = 255
+  ];
+
+  optional string region = 9 [
+    (buf.validate.field).string.max_len = 255
+  ];
+
+  string access_policy = 10 [
+    (buf.validate.field).string.max_len = 32
+  ];
+
+  string service = 11 [
+    (buf.validate.field).string.max_len = 32
+  ];
+
+  bool is_https = 12;
+
+  bool is_default = 13;
+
+  optional bool is_enable = 14 [
+    (buf.validate.field).required = true
+  ];
+
+  optional string remark = 15 [
+    (buf.validate.field).string.max_len = 500
+  ];
+}
+
+// 保存资源配置响应
+message OssConfigSaveReply {}

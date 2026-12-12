@@ -1,0 +1,18 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "provider",
+    srcs = [
+        "resource_provider.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/app/bff/web/internal/client/resource/provider",
+    visibility = ["//app/bff/web:__subpackages__"],
+    deps = [
+        "//api/resource/service/oss/v1:oss",
+        "//api/resource/service/ossconfig/v1:ossconfig",
+        "//app/bff/web/internal/conf",
+        "//pkg/grpcconn",
+        "@com_github_go_kratos_kratos_contrib_registry_etcd_v3//:etcd",
+        "@org_golang_google_grpc//:grpc",
+    ],
+)

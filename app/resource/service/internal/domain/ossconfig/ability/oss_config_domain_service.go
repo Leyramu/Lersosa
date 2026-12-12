@@ -1,104 +1,83 @@
+/*
+ * Copyright (c) 2026 Leyramu Group. All rights reserved.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ * This project (Lersosa), including its source code, documentation, and any associated materials, is the intellectual property of Leyramu. No part of this software may be reproduced, distributed, or transmitted in any form or by any means, including photocopying, recording, or other electronic or mechanical methods, without the prior written permission of the copyright owner, Miraitowa_zcx, except in the case of brief quotations embodied in critical reviews and certain other noncommercial uses permitted by copyright law.
+ *
+ * For inquiries related to licensing or usage outside the scope of this notice, please contact the copyright holder at 2038322151@qq.com.
+ *
+ * The author disclaims all warranties, express or implied, including but not limited to the warranties of merchantability and fitness for a particular purpose. Under no circumstances shall the author be liable for any special, incidental, indirect, or consequential damages arising from the use of this software.
+ *
+ * By using this project, users acknowledge and agree to abide by these terms and conditions.
+ */
+
 package ability
 
 import (
 	"context"
-	"errors"
-	"fmt"
-	"lersosa/app/resource/service/internal/domain/ossconfig/ability/validator"
-	"lersosa/app/resource/service/internal/domain/ossconfig/factory"
-	"lersosa/app/resource/service/internal/domain/ossconfig/gateway"
-	"lersosa/app/resource/service/internal/domain/ossconfig/model"
 
-	"github.com/go-kratos/kratos/v2/log"
-	"github.com/google/uuid"
+	"github.com/leyramu/lersosa/pkg/log"
+
+	"github.com/leyramu/lersosa/app/resource/service/internal/domain/ossconfig/gateway"
+	"github.com/leyramu/lersosa/app/resource/service/internal/domain/ossconfig/model"
 )
 
-// 错误信息.
-var (
-	// ErrNotFound 系统未找到.
-	ErrNotFound = errors.New("system not found")
-
-	// ErrDBQueryFailed 数据库查询失败.
-	ErrDBQueryFailed = errors.New("数据库查询失败")
-)
-
-// DomainService 资源配置领域职能层.
-type DomainService struct {
-	factory *factory.DomainFactory
-	repo    gateway.RepoI
-	redis   gateway.RedisI
-	log     *log.Helper
+// OssConfigDomainService OSS配置领域服务。
+type OssConfigDomainService struct {
+	ossConfigGateway gateway.OssConfigGateway
+	log              *log.Helper
 }
 
-// NewDomainService 构造资源配置领域职能层.
-func NewDomainService(
-	factory *factory.DomainFactory,
-	repo gateway.RepoI,
-	redis gateway.RedisI,
-	logger log.Logger) *DomainService {
-	return &DomainService{
-		factory: factory,
-		repo:    repo,
-		redis:   redis,
-		log:     log.NewHelper(log.With(logger, "module", "resource/oss-config-service/domain")),
+// NewOssConfigDomainService 创建OSS配置领域服务。
+func NewOssConfigDomainService(ossConfigGateway gateway.OssConfigGateway, logger log.Logger) *OssConfigDomainService {
+	return &OssConfigDomainService{ossConfigGateway: ossConfigGateway, log: log.NewHelper(logger)}
+}
+
+// SaveOssConfig 保存OSS配置。
+func (service *OssConfigDomainService) SaveOssConfig(ctx context.Context, entity *model.OssConfigE) error {
+	if entity == nil {
+		return nil
 	}
-}
-
-// PageOssConfig 分页查询资源配置，如果出错返回异常.
-func (domainService *DomainService) PageOssConfig(ctx context.Context, condition *model.Condition) ([]*model.Entity, error) {
-	return domainService.repo.Page(ctx, condition)
-}
-
-// ListOssConfig 获取所有资源配置，如果出错返回异常.
-func (domainService *DomainService) ListOssConfig(ctx context.Context, condition *model.Condition) ([]*model.Entity, error) {
-	return domainService.repo.List(ctx, condition)
-}
-
-// GetOssConfig 获取资源配置，如果出错返回异常.
-func (domainService *DomainService) GetOssConfig(ctx context.Context, id uuid.UUID) (*model.Entity, error) {
-	return domainService.repo.Get(ctx, id)
-}
-
-// GetDefaultOssConfig 获取默认资源配置，如果出错返回异常.
-func (domainService *DomainService) GetDefaultOssConfig(ctx context.Context) (*model.Entity, error) {
-	// 尝试从缓存获取（含空列表）
-	if entity, err := domainService.redis.GetDefault(ctx); err == nil {
-		return entity, nil
-	} else if !validator.ShouldFallbackToDB(err) {
-		// 不可降级的错误（如业务逻辑错误），直接返回
-		return nil, err
+	if err := entity.Validate(); err != nil {
+		return err
 	}
+	return service.ossConfigGateway.Save(ctx, entity.Clone())
+}
 
-	// 回源数据库
-	domainService.log.Warn("Redis 缓存异常，降级查询数据库", "error")
-	entities, dbErr := domainService.repo.List(ctx, &model.Condition{Status: "0"})
-	if dbErr != nil {
-		return nil, fmt.Errorf("%w: %v", ErrDBQueryFailed, dbErr)
+// ImportOssConfigs 协调OSS配置集合与独立批量写入。
+func (service *OssConfigDomainService) ImportOssConfigs(ctx context.Context, entities []*model.OssConfigE) error {
+	for _, entity := range entities {
+		if err := entity.Validate(); err != nil {
+			return err
+		}
 	}
-	if len(entities) == 0 {
-		return nil, ErrNotFound
+	return service.ossConfigGateway.Import(ctx, entities)
+}
+
+// ModifyOssConfig 修改OSS配置。
+func (service *OssConfigDomainService) ModifyOssConfig(ctx context.Context, entity *model.OssConfigE) error {
+	if entity == nil {
+		return nil
 	}
-
-	entity := entities[0]
-
-	// 异步回填缓存
-	domainService.factory.FireSetDefaultCache(entity)
-
-	// 返回结果
-	return entity, nil
+	if err := entity.Validate(); err != nil {
+		return err
+	}
+	return service.ossConfigGateway.Modify(ctx, entity.Clone())
 }
 
-// SaveOssConfig 保存资源配置，如果出错返回异常.
-func (domainService *DomainService) SaveOssConfig(ctx context.Context, entity *model.Entity) error {
-	return domainService.repo.Save(ctx, entity)
-}
-
-// ModifyOssConfig 修改资源配置，如果出错返回异常.
-func (domainService *DomainService) ModifyOssConfig(ctx context.Context, entity *model.Entity) error {
-	return domainService.repo.Modify(ctx, entity)
-}
-
-// RemoveOssConfig 删除资源配置，如果出错返回异常.
-func (domainService *DomainService) RemoveOssConfig(ctx context.Context, entities *[]model.Entity) error {
-	return domainService.repo.Remove(ctx, entities)
+// RemoveOssConfig 删除OSS配置。
+func (service *OssConfigDomainService) RemoveOssConfig(ctx context.Context, ids []*int64) error {
+	return service.ossConfigGateway.Remove(ctx, ids)
 }

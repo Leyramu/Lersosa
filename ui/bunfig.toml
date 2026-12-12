@@ -1,0 +1,7 @@
+[install]
+peer = true
+globalStore = true
+linker = "hoisted"
+
+[install.cache]
+dir = "./node_modules/.cache/bun"

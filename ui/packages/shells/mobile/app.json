@@ -1,0 +1,53 @@
+{
+  "expo": {
+    "name": "Lersosa",
+    "slug": "lersosa-client",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/logo.png",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/logo.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#5b9cf6"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.lersosa.client",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/logo.png",
+        "backgroundColor": "#5b9cf6"
+      },
+      "package": "com.lersosa.client"
+    },
+    "web": {
+      "favicon": "./assets/logo.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "deploymentTarget": "16.4"
+          },
+          "android": {
+            "minSdkVersion": 24
+          }
+        }
+      ]
+    ],
+    "owner": "miraitowa_zcx",
+    "extra": {
+      "eas": {
+        "projectId": "c6b594bd-735a-4a68-b5b7-c5a536285bb0"
+      }
+    }
+  }
+}

@@ -1,0 +1,47 @@
+syntax = "proto3";
+
+package service.oss.v1.proto;
+
+option go_package = "github.com/leyramu/lersosa/api/resource/service/oss/v1;v1";
+
+import "buf/validate/validate.proto";
+
+// 修改文件请求
+message OssModifyRequest {
+  int64 oss_id = 1 [
+    (buf.validate.field).int64.gte = 1000000000000000
+  ];
+
+  string file_name = 2 [
+    (buf.validate.field).string.max_len = 255
+  ];
+
+  string original_name = 3 [
+    (buf.validate.field).string.max_len = 255
+  ];
+
+  string file_suffix = 4 [
+    (buf.validate.field).string.max_len = 10
+  ];
+
+  string url = 5 [
+    (buf.validate.field).string.max_len = 500
+  ];
+
+  int64 file_size = 6 [
+    (buf.validate.field).int64.gte = 0
+  ];
+
+  optional string content_type = 7 [
+    (buf.validate.field).string.max_len = 100
+  ];
+
+  string service = 8 [
+    (buf.validate.field).string.max_len = 32
+  ];
+
+  optional bool is_enable = 9;
+}
+
+// 修改文件响应
+message OssModifyReply {}

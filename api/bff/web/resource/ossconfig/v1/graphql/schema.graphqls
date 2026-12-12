@@ -1,0 +1,65 @@
+scalar Time
+
+type Query {
+  ossConfig(id: ID!): OssConfig
+    ossConfigs(page: Int!, pageSize: Int!, configKey: String, bucketName: String, isEnable: Boolean, service: String, isDefault: Boolean): OssConfigPage!
+  defaultOssConfig: OssConfig
+}
+
+type Mutation {
+  importOssConfigs(file: OssConfigImportFileInput!): Boolean!
+  saveOssConfig(input: OssConfigInput!): Boolean!
+  modifyOssConfig(input: OssConfigInput!): Boolean!
+  removeOssConfigs(ids: [ID!]!): Boolean!
+}
+
+type OssConfig {
+  id: ID!
+  configKey: String!
+  accessKey: String!
+  secretKey: String!
+  bucketName: String!
+  prefix: String
+  endpoint: String!
+  domain: String
+  region: String
+  accessPolicy: String!
+    service: String!
+  isHttps: Boolean!
+  isDefault: Boolean!
+    isEnable: Boolean!
+  createDept: ID
+  createBy: ID
+  createTime: Time
+  updateBy: ID
+  updateTime: Time
+    remark: String
+}
+
+type OssConfigPage {
+  rows: [OssConfig!]!
+  total: Int!
+}
+
+input OssConfigInput {
+  id: ID
+  configKey: String!
+  accessKey: String!
+  secretKey: String!
+  bucketName: String!
+  prefix: String
+  endpoint: String!
+  domain: String
+  region: String
+  accessPolicy: String!
+    service: String!
+  isHttps: Boolean!
+  isDefault: Boolean!
+    isEnable: Boolean
+  remark: String
+}
+
+input OssConfigImportFileInput {
+  originalName: String!
+  fileSize: String!
+}

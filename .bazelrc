@@ -1,0 +1,10 @@
+# Lersosa Bazel Configuration
+
+# 从工作区根目录运行 Bazel，相对路径以启动目录为准。
+startup --output_user_root=.bazel/cache
+
+# Bazel 要求解包后的外部仓库共享缓存位于工作区外。
+common --repo_contents_cache=
+
+# 将构建产物的便捷链接集中到 .bazel/ 目录
+build --symlink_prefix=.bazel/

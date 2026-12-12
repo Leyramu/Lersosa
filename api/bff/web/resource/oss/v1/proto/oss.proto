@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package api.bff.web.resource.oss.v1.proto;
+
+option go_package = "github.com/leyramu/lersosa/api/bff/web/resource/oss/v1;v1";
+
+import "google/api/annotations.proto";
+import "google/api/httpbody.proto";
+
+// OSS服务
+service Oss {
+  // 执行OSS域 GraphQL 查询
+  rpc ExecuteGraphQL(google.api.HttpBody) returns (google.api.HttpBody) {
+    option (google.api.http) = {
+      post: "/v1/resource/oss/graphql"
+      body: "*"
+    };
+  }
+}

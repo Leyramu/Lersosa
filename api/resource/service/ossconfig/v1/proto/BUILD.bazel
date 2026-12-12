@@ -1,0 +1,20 @@
+load("@protobuf//bazel:proto_library.bzl", "proto_library")
+
+proto_library(
+    name = "proto_proto",
+    srcs = [
+        "oss_config.proto",
+        "oss_config_get.proto",
+        "oss_config_get_default.proto",
+        "oss_config_modify.proto",
+        "oss_config_page.proto",
+        "oss_config_remove.proto",
+        "oss_config_save.proto",
+    ],
+    strip_import_prefix = "/api/resource",
+    visibility = ["//visibility:public"],
+    deps = [
+        "@protobuf//:timestamp_proto",
+        "@protovalidate//proto/protovalidate/buf/validate:validate_proto",
+    ],
+)

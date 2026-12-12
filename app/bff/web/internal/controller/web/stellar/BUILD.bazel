@@ -1,0 +1,33 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "stellar",
+    srcs = [
+        "stellar_controllers.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/app/bff/web/internal/controller/web/stellar",
+    visibility = ["//app/bff/web:__subpackages__"],
+    deps = [
+        "//api/bff/web/stellar/candidate/v1:candidate",
+        "//api/bff/web/stellar/known/v1:known",
+        "//api/bff/web/stellar/type/v1:type",
+        "//app/bff/web/internal/controller/web/stellar/candidate",
+        "//app/bff/web/internal/controller/web/stellar/known",
+        "//app/bff/web/internal/controller/web/stellar/type",
+        "@com_github_go_kratos_kratos_v3//transport/http",
+    ],
+)
+
+go_test(
+    name = "stellar_test",
+    srcs = [
+        "stellar_controllers_test.go",
+    ],
+    embed = [":stellar"],
+    deps = [
+        "//app/bff/web/internal/controller/web/stellar/candidate",
+        "//app/bff/web/internal/controller/web/stellar/known",
+        "//app/bff/web/internal/controller/web/stellar/type",
+        "@com_github_go_kratos_kratos_v3//transport/http",
+    ],
+)

@@ -1,0 +1,134 @@
+.module-stellar.tenant-research {
+  --glass-bg: #fff;
+  --glass-bg-strong: #f5f7fb;
+  --glass-border: #e3e8f0;
+  --glass-shadow: 0 4px 20px rgba(23, 43, 77, 0.04);
+  --glass-blur: none;
+  --radius-lg: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --text-primary: #172b4d;
+  --text-secondary: #65758d;
+  --text-muted: #91a0b6;
+  --border-color: #e3e8f0;
+  --bg-card: #fff;
+  .admin-page {
+    padding: 0;
+    min-height: 400px;
+  }
+  .admin-card {
+    padding: 16px;
+  }
+  .flex {
+    display: flex;
+  }
+  .flex-col {
+    flex-direction: column;
+  }
+  .flex-1 {
+    flex: 1;
+  }
+  .shrink-0 {
+    flex-shrink: 0;
+  }
+  .items-center {
+    align-items: center;
+  }
+  .justify-between {
+    justify-content: space-between;
+  }
+  .min-h-0 {
+    min-height: 0;
+  }
+  .overflow-hidden {
+    overflow: hidden;
+  }
+  .gap-2 {
+    gap: 8px;
+  }
+  .gap-3 {
+    gap: 12px;
+  }
+  .gap-4 {
+    gap: 16px;
+  }
+  .gap-5 {
+    gap: 20px;
+  }
+  .grid {
+    display: grid;
+  }
+  .grid-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grid-cols-\[minmax\(0\,1fr\)_260px\] {
+    grid-template-columns: minmax(0, 1fr) 260px;
+  }
+  .mt-1 {
+    margin-top: 4px;
+  }
+  .m-0 {
+    margin: 0;
+  }
+  .text-lg {
+    font-size: 18px;
+  }
+  .text-sm {
+    font-size: 14px;
+  }
+  .text-xs {
+    font-size: 12px;
+  }
+  .text-slate-500 {
+    color: #65758d;
+  }
+  .font-semibold {
+    font-weight: 600;
+  }
+  .font-medium {
+    font-weight: 500;
+  }
+  .w-full {
+    width: 100%;
+  }
+  .h-40 {
+    height: 160px;
+  }
+  .rounded {
+    border-radius: 8px;
+  }
+  .object-cover {
+    object-fit: cover;
+  }
+  .object-contain {
+    object-fit: contain;
+  }
+  .truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .gap-y-3 {
+    row-gap: 12px;
+  }
+  @media (min-width: 768px) {
+    .md\:grid-cols-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1280px) {
+    .xl\:grid-cols-6 {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 767px) {
+    .grid-cols-\[minmax\(0\,1fr\)_260px\] {
+      grid-template-columns: 1fr;
+    }
+    .system-toolbar {
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+  }
+}

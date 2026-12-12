@@ -1,0 +1,47 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+_CMD_SOURCES = glob(["*.go"], exclude = ["*_test.go"], allow_empty = True)
+_CMD_TESTS = glob(["*_test.go"], allow_empty = True)
+_CMD_BAD_NAME = [name for name in _CMD_SOURCES if not name.endswith("_oss_config_cmd_exe.go")]
+_CMD_ORPHAN_TESTS = [t for t in _CMD_TESTS if t.replace("_test.go", ".go") not in _CMD_SOURCES and t.replace("_integration_test.go", ".go") not in _CMD_SOURCES]
+fail("架构违规：command 包只允许 <动词>_oss_config_cmd_exe.go，以下文件不符合：%s" % (_CMD_BAD_NAME,)) if _CMD_BAD_NAME else None
+fail("架构违规：command 包必须至少包含一个 <动词>_<domain>_cmd_exe.go 源文件") if not _CMD_SOURCES else None
+fail("架构违规：以下测试文件没有同名源文件：%s" % (_CMD_ORPHAN_TESTS,)) if _CMD_ORPHAN_TESTS else None
+
+go_library(
+    name = "command",
+    srcs = [
+        "import_oss_config_cmd_exe.go",
+        "modify_oss_config_cmd_exe.go",
+        "remove_oss_config_cmd_exe.go",
+        "save_oss_config_cmd_exe.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/app/resource/service/internal/application/ossconfig/command",
+    visibility = ["//app/resource/service:__subpackages__"],
+    deps = [
+        "//app/resource/service/internal/adapter/ossconfig/dto",
+        "//app/resource/service/internal/domain/ossconfig/ability",
+        "//app/resource/service/internal/domain/ossconfig/model",
+        "//app/resource/service/internal/infrastructure/ossconfig/convertor",
+        "//app/resource/service/internal/infrastructure/ossconfig/gatewayimpl/database",
+        "//app/resource/service/internal/infrastructure/ossconfig/gatewayimpl/database/dataobject",
+        "//pkg/exception/app",
+        "//pkg/idempotency",
+        "//pkg/log",
+        "//pkg/observability",
+        "//pkg/tx",
+        "//pkg/utils/convertor",
+    ],
+)
+
+go_test(
+    name = "command_test",
+    srcs = [
+        "modify_oss_config_cmd_exe_test.go",
+    ],
+    embed = [":command"],
+    deps = [
+        "//app/resource/service/internal/domain/ossconfig/model",
+        "//app/resource/service/internal/infrastructure/ossconfig/gatewayimpl/database/dataobject",
+    ],
+)

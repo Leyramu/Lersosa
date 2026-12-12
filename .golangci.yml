@@ -1,0 +1,606 @@
+version: "2"
+
+run:
+  timeout: 5m
+  modules-download-mode: readonly
+
+linters:
+  default: none
+  enable:
+    - govet
+    - errcheck
+    - staticcheck
+    - unused
+    - depguard
+  settings:
+    errcheck:
+      check-type-assertions: true
+    depguard:
+      rules:
+        # ---- ai service ----
+        ai-domain-pure:
+          files:
+            - "**/internal/domain/**/*.go"
+          deny:
+            - pkg: "github.com/leyramu/lersosa/app/ai/service/internal/adapter"
+              desc: "领域层禁止依赖适配层"
+            - pkg: "github.com/leyramu/lersosa/app/ai/service/internal/application"
+              desc: "领域层禁止依赖应用层"
+            - pkg: "github.com/leyramu/lersosa/app/ai/service/internal/infrastructure"
+              desc: "领域层禁止依赖基础设施层"
+            - pkg: "github.com/leyramu/lersosa/app/ai/service/internal/server"
+              desc: "领域层禁止依赖服务层"
+        ai-application-no-domain-gateway:
+          files:
+            - "**/internal/application/**/*.go"
+          deny:
+            - pkg: "github.com/leyramu/lersosa/app/ai/service/internal/domain/chat/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/ai/service/internal/domain/document/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/ai/service/internal/domain/knowledge/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+        ai-adapter-no-application-implementation:
+          files:
+            - "**/internal/adapter/**/*.go"
+          deny:
+            - pkg: "github.com/leyramu/lersosa/app/ai/service/internal/application"
+              desc: "适配层必须依赖 adapter api/dto 契约，而非应用层实现"
+        ai-adapter-event-service-api-only:
+          files:
+            - "**/internal/adapter/**/event/**/*.go"
+          deny:
+            - pkg: "github.com/leyramu/lersosa/app/ai/service/internal/application"
+              desc: "事件适配器必须调用 adapter api ServiceI，而非直接调用应用层 command/service"
+            - pkg: "github.com/leyramu/lersosa/app/ai/service/internal/infrastructure"
+              desc: "事件适配器禁止依赖基础设施层"
+            - pkg: "github.com/leyramu/lersosa/app/ai/service/internal/domain/chat/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/ai/service/internal/domain/document/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/ai/service/internal/domain/knowledge/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/ai/service/internal/domain/chat/ability"
+              desc: "适配器事件必须调用应用层服务 api，而非领域 ability"
+            - pkg: "github.com/leyramu/lersosa/app/ai/service/internal/domain/document/ability"
+              desc: "适配器事件必须调用应用层服务 api，而非领域 ability"
+            - pkg: "github.com/leyramu/lersosa/app/ai/service/internal/domain/knowledge/ability"
+              desc: "适配器事件必须调用应用层服务 api，而非领域 ability"
+        ai-infrastructure-no-upper-layer:
+          files:
+            - "**/internal/infrastructure/**/*.go"
+          deny:
+            - pkg: "github.com/leyramu/lersosa/app/ai/service/internal/adapter"
+              desc: "基础设施层禁止依赖适配层"
+            - pkg: "github.com/leyramu/lersosa/app/ai/service/internal/application"
+              desc: "基础设施层禁止依赖应用层"
+            - pkg: "github.com/leyramu/lersosa/app/ai/service/internal/server"
+              desc: "基础设施层禁止依赖服务层"
+
+        # ---- hatchet service ----
+        hatchet-domain-pure:
+          files:
+            - "**/internal/domain/**/*.go"
+          deny:
+            - pkg: "github.com/leyramu/lersosa/app/hatchet/service/internal/adapter"
+              desc: "领域层禁止依赖适配层"
+            - pkg: "github.com/leyramu/lersosa/app/hatchet/service/internal/application"
+              desc: "领域层禁止依赖应用层"
+            - pkg: "github.com/leyramu/lersosa/app/hatchet/service/internal/infrastructure"
+              desc: "领域层禁止依赖基础设施层"
+            - pkg: "github.com/leyramu/lersosa/app/hatchet/service/internal/server"
+              desc: "领域层禁止依赖服务层"
+        hatchet-application-no-domain-gateway:
+          files:
+            - "**/internal/application/**/*.go"
+          deny:
+            - pkg: "github.com/leyramu/lersosa/app/hatchet/service/internal/domain/run/gateway"
+              desc: "应用层禁止直接依赖领域网关"
+        hatchet-adapter-no-application-implementation:
+          files:
+            - "**/internal/adapter/**/*.go"
+          deny:
+            - pkg: "github.com/leyramu/lersosa/app/hatchet/service/internal/application"
+              desc: "适配层必须依赖 adapter api/dto 契约"
+        hatchet-infrastructure-no-upper-layer:
+          files:
+            - "**/internal/infrastructure/**/*.go"
+          deny:
+            - pkg: "github.com/leyramu/lersosa/app/hatchet/service/internal/adapter"
+              desc: "基础设施层禁止依赖适配层"
+            - pkg: "github.com/leyramu/lersosa/app/hatchet/service/internal/application"
+              desc: "基础设施层禁止依赖应用层"
+            - pkg: "github.com/leyramu/lersosa/app/hatchet/service/internal/server"
+              desc: "基础设施层禁止依赖服务层"
+        hatchet-sdk-boundary:
+          files:
+            - "**/app/hatchet/service/**/*.go"
+            - "!**/internal/infrastructure/**/*.go"
+          deny:
+            - pkg: "github.com/hatchet-dev/hatchet"
+              desc: "Hatchet SDK 只能位于基础设施层"
+        hatchet-protocol-boundary:
+          files:
+            - "**/internal/application/**/*.go"
+            - "**/internal/domain/**/*.go"
+            - "**/internal/infrastructure/**/*.go"
+          deny:
+            - pkg: "github.com/leyramu/lersosa/api/hatchet"
+              desc: "协议类型只能由适配层处理"
+
+        # ---- gen service ----
+        gen-domain-pure:
+          files:
+            - "**/internal/domain/**/*.go"
+          deny:
+            - pkg: "github.com/leyramu/lersosa/app/gen/service/internal/adapter"
+              desc: "领域层禁止依赖适配层"
+            - pkg: "github.com/leyramu/lersosa/app/gen/service/internal/application"
+              desc: "领域层禁止依赖应用层"
+            - pkg: "github.com/leyramu/lersosa/app/gen/service/internal/infrastructure"
+              desc: "领域层禁止依赖基础设施层"
+            - pkg: "github.com/leyramu/lersosa/app/gen/service/internal/server"
+              desc: "领域层禁止依赖服务层"
+        gen-application-no-domain-gateway:
+          files:
+            - "**/internal/application/**/*.go"
+          deny:
+            - pkg: "github.com/leyramu/lersosa/app/gen/service/internal/domain/table/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/gen/service/internal/domain/target/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/gen/service/internal/domain/feature/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/gen/service/internal/domain/template/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/gen/service/internal/domain/page/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+        gen-adapter-no-application-implementation:
+          files:
+            - "**/internal/adapter/**/*.go"
+          deny:
+            - pkg: "github.com/leyramu/lersosa/app/gen/service/internal/application"
+              desc: "适配层必须依赖 adapter api/dto 契约，而非应用层实现"
+        gen-adapter-event-service-api-only:
+          files:
+            - "**/internal/adapter/**/event/**/*.go"
+          deny:
+            - pkg: "github.com/leyramu/lersosa/app/gen/service/internal/application"
+              desc: "事件适配器必须调用 adapter api ServiceI，而非直接调用应用层 command/service"
+            - pkg: "github.com/leyramu/lersosa/app/gen/service/internal/infrastructure"
+              desc: "事件适配器禁止依赖基础设施层"
+            - pkg: "github.com/leyramu/lersosa/app/gen/service/internal/domain/table/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/gen/service/internal/domain/target/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/gen/service/internal/domain/feature/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/gen/service/internal/domain/template/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/gen/service/internal/domain/page/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/gen/service/internal/domain/table/ability"
+              desc: "适配器事件必须调用应用层服务 api，而非领域 ability"
+            - pkg: "github.com/leyramu/lersosa/app/gen/service/internal/domain/target/ability"
+              desc: "适配器事件必须调用应用层服务 api，而非领域 ability"
+            - pkg: "github.com/leyramu/lersosa/app/gen/service/internal/domain/feature/ability"
+              desc: "适配器事件必须调用应用层服务 api，而非领域 ability"
+            - pkg: "github.com/leyramu/lersosa/app/gen/service/internal/domain/template/ability"
+              desc: "适配器事件必须调用应用层服务 api，而非领域 ability"
+            - pkg: "github.com/leyramu/lersosa/app/gen/service/internal/domain/page/ability"
+              desc: "适配器事件必须调用应用层服务 api，而非领域 ability"
+        gen-infrastructure-no-upper-layer:
+          files:
+            - "**/internal/infrastructure/**/*.go"
+          deny:
+            - pkg: "github.com/leyramu/lersosa/app/gen/service/internal/adapter"
+              desc: "基础设施层禁止依赖适配层"
+            - pkg: "github.com/leyramu/lersosa/app/gen/service/internal/application"
+              desc: "基础设施层禁止依赖应用层"
+            - pkg: "github.com/leyramu/lersosa/app/gen/service/internal/server"
+              desc: "基础设施层禁止依赖服务层"
+
+        # ---- resource service ----
+        resource-domain-pure:
+          files:
+            - "**/internal/domain/**/*.go"
+          deny:
+            - pkg: "github.com/leyramu/lersosa/app/resource/service/internal/adapter"
+              desc: "领域层禁止依赖适配层"
+            - pkg: "github.com/leyramu/lersosa/app/resource/service/internal/application"
+              desc: "领域层禁止依赖应用层"
+            - pkg: "github.com/leyramu/lersosa/app/resource/service/internal/infrastructure"
+              desc: "领域层禁止依赖基础设施层"
+            - pkg: "github.com/leyramu/lersosa/app/resource/service/internal/server"
+              desc: "领域层禁止依赖服务层"
+        resource-application-no-domain-gateway:
+          files:
+            - "**/internal/application/**/*.go"
+          deny:
+            - pkg: "github.com/leyramu/lersosa/app/resource/service/internal/domain/oss/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/resource/service/internal/domain/ossconfig/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+        resource-adapter-no-application-implementation:
+          files:
+            - "**/internal/adapter/**/*.go"
+          deny:
+            - pkg: "github.com/leyramu/lersosa/app/resource/service/internal/application"
+              desc: "适配层必须依赖 adapter api/dto 契约，而非应用层实现"
+        resource-adapter-event-service-api-only:
+          files:
+            - "**/internal/adapter/**/event/**/*.go"
+          deny:
+            - pkg: "github.com/leyramu/lersosa/app/resource/service/internal/application"
+              desc: "事件适配器必须调用 adapter api ServiceI，而非直接调用应用层 command/service"
+            - pkg: "github.com/leyramu/lersosa/app/resource/service/internal/infrastructure"
+              desc: "事件适配器禁止依赖基础设施层"
+            - pkg: "github.com/leyramu/lersosa/app/resource/service/internal/domain/oss/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/resource/service/internal/domain/ossconfig/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/resource/service/internal/domain/oss/ability"
+              desc: "适配器事件必须调用应用层服务 api，而非领域 ability"
+            - pkg: "github.com/leyramu/lersosa/app/resource/service/internal/domain/ossconfig/ability"
+              desc: "适配器事件必须调用应用层服务 api，而非领域 ability"
+        resource-infrastructure-no-upper-layer:
+          files:
+            - "**/internal/infrastructure/**/*.go"
+          deny:
+            - pkg: "github.com/leyramu/lersosa/app/resource/service/internal/adapter"
+              desc: "基础设施层禁止依赖适配层"
+            - pkg: "github.com/leyramu/lersosa/app/resource/service/internal/application"
+              desc: "基础设施层禁止依赖应用层"
+            - pkg: "github.com/leyramu/lersosa/app/resource/service/internal/server"
+              desc: "基础设施层禁止依赖服务层"
+
+        # ---- stellar service ----
+        stellar-domain-pure:
+          files:
+            - "**/internal/domain/**/*.go"
+          deny:
+            - pkg: "github.com/leyramu/lersosa/app/stellar/service/internal/adapter"
+              desc: "领域层禁止依赖适配层"
+            - pkg: "github.com/leyramu/lersosa/app/stellar/service/internal/application"
+              desc: "领域层禁止依赖应用层"
+            - pkg: "github.com/leyramu/lersosa/app/stellar/service/internal/infrastructure"
+              desc: "领域层禁止依赖基础设施层"
+            - pkg: "github.com/leyramu/lersosa/app/stellar/service/internal/server"
+              desc: "领域层禁止依赖服务层"
+        stellar-application-no-domain-gateway:
+          files:
+            - "**/internal/application/**/*.go"
+          deny:
+            - pkg: "github.com/leyramu/lersosa/app/stellar/service/internal/domain/discovery/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/stellar/service/internal/domain/history/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/stellar/service/internal/domain/info/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/stellar/service/internal/domain/known/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/stellar/service/internal/domain/match/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/stellar/service/internal/domain/review/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/stellar/service/internal/domain/status/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/stellar/service/internal/domain/type/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+        stellar-adapter-no-application-implementation:
+          files:
+            - "**/internal/adapter/**/*.go"
+          deny:
+            - pkg: "github.com/leyramu/lersosa/app/stellar/service/internal/application"
+              desc: "适配层必须依赖 adapter api/dto 契约，而非应用层实现"
+        stellar-adapter-event-service-api-only:
+          files:
+            - "**/internal/adapter/**/event/**/*.go"
+          deny:
+            - pkg: "github.com/leyramu/lersosa/app/stellar/service/internal/application"
+              desc: "事件适配器必须调用 adapter api ServiceI，而非直接调用应用层 command/service"
+            - pkg: "github.com/leyramu/lersosa/app/stellar/service/internal/infrastructure"
+              desc: "事件适配器禁止依赖基础设施层"
+            - pkg: "github.com/leyramu/lersosa/app/stellar/service/internal/domain/discovery/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/stellar/service/internal/domain/history/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/stellar/service/internal/domain/info/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/stellar/service/internal/domain/known/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/stellar/service/internal/domain/match/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/stellar/service/internal/domain/review/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/stellar/service/internal/domain/status/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/stellar/service/internal/domain/type/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/stellar/service/internal/domain/discovery/ability"
+              desc: "适配器事件必须调用应用层服务 api，而非领域 ability"
+            - pkg: "github.com/leyramu/lersosa/app/stellar/service/internal/domain/history/ability"
+              desc: "适配器事件必须调用应用层服务 api，而非领域 ability"
+            - pkg: "github.com/leyramu/lersosa/app/stellar/service/internal/domain/info/ability"
+              desc: "适配器事件必须调用应用层服务 api，而非领域 ability"
+            - pkg: "github.com/leyramu/lersosa/app/stellar/service/internal/domain/known/ability"
+              desc: "适配器事件必须调用应用层服务 api，而非领域 ability"
+            - pkg: "github.com/leyramu/lersosa/app/stellar/service/internal/domain/match/ability"
+              desc: "适配器事件必须调用应用层服务 api，而非领域 ability"
+            - pkg: "github.com/leyramu/lersosa/app/stellar/service/internal/domain/review/ability"
+              desc: "适配器事件必须调用应用层服务 api，而非领域 ability"
+            - pkg: "github.com/leyramu/lersosa/app/stellar/service/internal/domain/status/ability"
+              desc: "适配器事件必须调用应用层服务 api，而非领域 ability"
+            - pkg: "github.com/leyramu/lersosa/app/stellar/service/internal/domain/type/ability"
+              desc: "适配器事件必须调用应用层服务 api，而非领域 ability"
+        stellar-infrastructure-no-upper-layer:
+          files:
+            - "**/internal/infrastructure/**/*.go"
+          deny:
+            - pkg: "github.com/leyramu/lersosa/app/stellar/service/internal/adapter"
+              desc: "基础设施层禁止依赖适配层"
+            - pkg: "github.com/leyramu/lersosa/app/stellar/service/internal/application"
+              desc: "基础设施层禁止依赖应用层"
+            - pkg: "github.com/leyramu/lersosa/app/stellar/service/internal/server"
+              desc: "基础设施层禁止依赖服务层"
+
+        # ---- system service ----
+        system-domain-pure:
+          files:
+            - "**/internal/domain/**/*.go"
+          deny:
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/adapter"
+              desc: "领域层禁止依赖适配层"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/application"
+              desc: "领域层禁止依赖应用层"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/infrastructure"
+              desc: "领域层禁止依赖基础设施层"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/server"
+              desc: "领域层禁止依赖服务层"
+        system-application-no-domain-gateway:
+          files:
+            - "**/internal/application/**/*.go"
+          deny:
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/client/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/config/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/dept/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/dictdata/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/dicttype/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/logininfor/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/menu/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/notice/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/operlog/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/post/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/role/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/social/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/tenant/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/tenantpackage/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/user/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+        system-adapter-no-application-implementation:
+          files:
+            - "**/internal/adapter/**/*.go"
+          deny:
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/application"
+              desc: "适配层必须依赖 adapter api/dto 契约，而非应用层实现"
+        system-adapter-event-service-api-only:
+          files:
+            - "**/internal/adapter/**/event/**/*.go"
+          deny:
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/application"
+              desc: "事件适配器必须调用 adapter api ServiceI，而非直接调用应用层 command/service"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/infrastructure"
+              desc: "事件适配器禁止依赖基础设施层"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/client/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/config/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/dept/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/dictdata/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/dicttype/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/logininfor/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/menu/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/notice/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/operlog/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/post/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/role/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/social/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/tenant/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/tenantpackage/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/user/gateway"
+              desc: "应用层与适配层禁止直接导入领域网关"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/client/ability"
+              desc: "适配器事件必须调用应用层服务 api，而非领域 ability"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/config/ability"
+              desc: "适配器事件必须调用应用层服务 api，而非领域 ability"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/dept/ability"
+              desc: "适配器事件必须调用应用层服务 api，而非领域 ability"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/dictdata/ability"
+              desc: "适配器事件必须调用应用层服务 api，而非领域 ability"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/dicttype/ability"
+              desc: "适配器事件必须调用应用层服务 api，而非领域 ability"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/logininfor/ability"
+              desc: "适配器事件必须调用应用层服务 api，而非领域 ability"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/menu/ability"
+              desc: "适配器事件必须调用应用层服务 api，而非领域 ability"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/notice/ability"
+              desc: "适配器事件必须调用应用层服务 api，而非领域 ability"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/operlog/ability"
+              desc: "适配器事件必须调用应用层服务 api，而非领域 ability"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/post/ability"
+              desc: "适配器事件必须调用应用层服务 api，而非领域 ability"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/role/ability"
+              desc: "适配器事件必须调用应用层服务 api，而非领域 ability"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/social/ability"
+              desc: "适配器事件必须调用应用层服务 api，而非领域 ability"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/tenant/ability"
+              desc: "适配器事件必须调用应用层服务 api，而非领域 ability"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/tenantpackage/ability"
+              desc: "适配器事件必须调用应用层服务 api，而非领域 ability"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/domain/user/ability"
+              desc: "适配器事件必须调用应用层服务 api，而非领域 ability"
+        system-infrastructure-no-upper-layer:
+          files:
+            - "**/internal/infrastructure/**/*.go"
+          deny:
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/adapter"
+              desc: "基础设施层禁止依赖适配层"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/application"
+              desc: "基础设施层禁止依赖应用层"
+            - pkg: "github.com/leyramu/lersosa/app/system/service/internal/server"
+              desc: "基础设施层禁止依赖服务层"
+
+        # ---- auth gateway (scoped: no-http-transport limited to auth-gateway paths to avoid cross-module false positives) ----
+        auth-no-http-transport:
+          list-mode: original
+          files:
+            - "**/app/auth/gateway/**/*.go"
+          deny:
+            - pkg: "net/http$"
+              desc: "认证网关是仅内部 gRPC 的网关扩展"
+            - pkg: "github.com/go-kratos/kratos/v3/transport/http"
+              desc: "认证网关禁止暴露 HTTP 传输层"
+        auth-domain-boundary:
+          list-mode: original
+          files:
+            - "**/internal/domain/*.go"
+            - "**/internal/domain/**/*.go"
+          deny:
+            - pkg: "github.com/leyramu/lersosa/app/auth/gateway/internal/adapter"
+              desc: "领域层禁止依赖适配层"
+            - pkg: "github.com/leyramu/lersosa/app/auth/gateway/internal/application"
+              desc: "领域层禁止依赖应用层"
+            - pkg: "github.com/leyramu/lersosa/app/auth/gateway/internal/conf"
+              desc: "领域层禁止依赖基础设施配置"
+            - pkg: "github.com/leyramu/lersosa/app/auth/gateway/internal/infrastructure"
+              desc: "领域层禁止依赖基础设施层"
+            - pkg: "github.com/leyramu/lersosa/app/auth/gateway/internal/server"
+              desc: "领域层禁止依赖服务层"
+        auth-application-boundary:
+          list-mode: lax
+          files:
+            - "**/internal/application/*.go"
+            - "**/internal/application/**/*.go"
+          allow:
+            - "github.com/leyramu/lersosa/app/auth/gateway/internal/adapter/auth/api"
+            - "github.com/leyramu/lersosa/app/auth/gateway/internal/adapter/auth/dto"
+            - "github.com/leyramu/lersosa/app/auth/gateway/internal/domain/auth"
+          deny:
+            - pkg: "github.com/leyramu/lersosa/app/auth/gateway/internal/adapter"
+              desc: "应用层只能使用其 auth api 与 dto 契约"
+            - pkg: "github.com/leyramu/lersosa/app/auth/gateway/internal/domain"
+              desc: "应用层禁止跨越到其他限界上下文"
+            - pkg: "github.com/leyramu/lersosa/app/auth/gateway/internal/infrastructure"
+              desc: "应用层禁止依赖基础设施实现"
+            - pkg: "github.com/leyramu/lersosa/app/auth/gateway/internal/server"
+              desc: "应用层禁止依赖服务层"
+        auth-adapter-boundary:
+          list-mode: original
+          files:
+            - "**/internal/adapter/*.go"
+            - "**/internal/adapter/**/*.go"
+          deny:
+            - pkg: "github.com/leyramu/lersosa/app/auth/gateway/internal/application"
+              desc: "适配层必须通过 adapter api 契约调用应用层"
+            - pkg: "github.com/leyramu/lersosa/app/auth/gateway/internal/domain"
+              desc: "适配层禁止绕过应用层直接进入领域层"
+            - pkg: "github.com/leyramu/lersosa/app/auth/gateway/internal/infrastructure"
+              desc: "适配层 api 禁止指向基础设施网关实现"
+            - pkg: "github.com/leyramu/lersosa/app/auth/gateway/internal/server"
+              desc: "适配层禁止依赖服务层"
+        auth-infrastructure-boundary:
+          list-mode: lax
+          files:
+            - "**/internal/infrastructure/*.go"
+            - "**/internal/infrastructure/**/*.go"
+          allow:
+            - "github.com/leyramu/lersosa/app/auth/gateway/internal/domain/auth/gateway"
+            - "github.com/leyramu/lersosa/app/auth/gateway/internal/domain/auth/model"
+          deny:
+            - pkg: "github.com/leyramu/lersosa/app/auth/gateway/internal/adapter"
+              desc: "基础设施层禁止实现适配层 api 契约"
+            - pkg: "github.com/leyramu/lersosa/app/auth/gateway/internal/application"
+              desc: "基础设施层禁止依赖应用层"
+            - pkg: "github.com/leyramu/lersosa/app/auth/gateway/internal/domain"
+              desc: "基础设施层只能实现 auth 网关契约并映射 auth 模型"
+            - pkg: "github.com/leyramu/lersosa/app/auth/gateway/internal/server"
+              desc: "基础设施层禁止依赖服务层"
+        auth-server-boundary:
+          list-mode: original
+          files:
+            - "**/internal/server/*.go"
+            - "**/internal/server/**/*.go"
+          deny:
+            - pkg: "github.com/leyramu/lersosa/app/auth/gateway/internal/application"
+              desc: "服务层必须注册适配器，而非应用层实现"
+            - pkg: "github.com/leyramu/lersosa/app/auth/gateway/internal/domain"
+              desc: "服务层禁止进入领域层"
+            - pkg: "github.com/leyramu/lersosa/app/auth/gateway/internal/infrastructure"
+              desc: "服务层禁止管理基础设施层"
+        auth-wire-composition-root:
+          list-mode: lax
+          files:
+            - "**/cmd/server/*.go"
+          allow:
+            - "github.com/leyramu/lersosa/app/auth/gateway/internal/adapter$"
+            - "github.com/leyramu/lersosa/app/auth/gateway/internal/application$"
+            - "github.com/leyramu/lersosa/app/auth/gateway/internal/conf$"
+            - "github.com/leyramu/lersosa/app/auth/gateway/internal/domain$"
+            - "github.com/leyramu/lersosa/app/auth/gateway/internal/infrastructure$"
+            - "github.com/leyramu/lersosa/app/auth/gateway/internal/server$"
+          deny:
+            - pkg: "github.com/leyramu/lersosa/app/auth/gateway/internal/adapter"
+              desc: "wire 只能导入 adapter 顶层 ProviderSet"
+            - pkg: "github.com/leyramu/lersosa/app/auth/gateway/internal/application"
+              desc: "wire 只能导入 application 顶层 ProviderSet"
+            - pkg: "github.com/leyramu/lersosa/app/auth/gateway/internal/domain"
+              desc: "wire 只能导入 domain 顶层 ProviderSet"
+            - pkg: "github.com/leyramu/lersosa/app/auth/gateway/internal/infrastructure"
+              desc: "wire 只能导入 infrastructure 顶层 ProviderSet"
+            - pkg: "github.com/leyramu/lersosa/app/auth/gateway/internal/server"
+              desc: "wire 只能导入 server 顶层 ProviderSet"
+
+formatters:
+  enable:
+    - gofumpt
+    - goimports
+  settings:
+    gofumpt:
+      extra:
+        group-params: true
+    goimports:
+      local-prefixes:
+        - github.com/leyramu/lersosa
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+
+severity:
+  default: error

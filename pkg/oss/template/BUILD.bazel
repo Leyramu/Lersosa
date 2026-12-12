@@ -1,0 +1,24 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "template",
+    srcs = [
+        "storage_template.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/pkg/oss/template",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//pkg/oss/api",
+        "//pkg/oss/entity",
+        "//pkg/oss/factory",
+    ],
+)
+
+go_test(
+    name = "template_test",
+    srcs = [
+        "storage_template_test.go",
+    ],
+    embed = [":template"],
+    deps = ["//pkg/oss/entity"],
+)

@@ -1,0 +1,39 @@
+// ============================================================
+// Scrollbar – 自定义滚动条
+// ============================================================
+
+.admin-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #c0c0c0 #f1f1f1;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #c0c0c0;
+    border-radius: 3px;
+    transition: background var(--transition-fast);
+
+    &:hover {
+      background: #909399;
+    }
+  }
+
+  &::-webkit-scrollbar-track {
+    background: #f1f1f1;
+  }
+}
+
+.dark .admin-scrollbar {
+  scrollbar-color: #4a4d52 transparent;
+
+  &::-webkit-scrollbar-thumb {
+    background: #4a4d52;
+
+    &:hover {
+      background: #606266;
+    }
+  }
+}

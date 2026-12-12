@@ -1,0 +1,16 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "conf",
+    srcs = [
+        "conf.go",
+        "conf.pb.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/app/resource/service/internal/conf",
+    visibility = ["//app/resource/service:__subpackages__"],
+    deps = [
+        "@org_golang_google_protobuf//reflect/protoreflect",
+        "@org_golang_google_protobuf//runtime/protoimpl",
+        "@org_golang_google_protobuf//types/known/durationpb",
+    ],
+)

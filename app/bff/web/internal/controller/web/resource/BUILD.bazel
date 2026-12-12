@@ -1,0 +1,30 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "resource",
+    srcs = [
+        "resource_controllers.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/app/bff/web/internal/controller/web/resource",
+    visibility = ["//app/bff/web:__subpackages__"],
+    deps = [
+        "//api/bff/web/resource/oss/v1:oss",
+        "//api/bff/web/resource/ossconfig/v1:ossconfig",
+        "//app/bff/web/internal/controller/web/resource/oss",
+        "//app/bff/web/internal/controller/web/resource/ossconfig",
+        "@com_github_go_kratos_kratos_v3//transport/http",
+    ],
+)
+
+go_test(
+    name = "resource_test",
+    srcs = [
+        "resource_controllers_test.go",
+    ],
+    embed = [":resource"],
+    deps = [
+        "//app/bff/web/internal/controller/web/resource/oss",
+        "//app/bff/web/internal/controller/web/resource/ossconfig",
+        "@com_github_go_kratos_kratos_v3//transport/http",
+    ],
+)

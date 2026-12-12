@@ -1,0 +1,108 @@
+/*!
+ * Copyright (c) 2026 Leyramu Group. All rights reserved.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ * This project (Lersosa), including its source code, documentation, and any associated materials, is the intellectual property of Leyramu. No part of this software may be reproduced, distributed, or transmitted in any form or by any means, including photocopying, recording, or other electronic or mechanical methods, without the prior written permission of the copyright owner, Miraitowa_zcx, except in the case of brief quotations embodied in critical reviews and certain other noncommercial uses permitted by copyright law.
+ *
+ * For inquiries related to licensing or usage outside the scope of this notice, please contact the copyright holder at 2038322151@qq.com.
+ *
+ * The author disclaims all warranties, express or implied, including but not limited to the warranties of merchantability and fitness for a particular purpose. Under no circumstances shall the author be liable for any special, incidental, indirect, or consequential damages arising from the use of this software.
+ *
+ * By using this project, users acknowledge and agree to abide by these terms and conditions.
+ */
+
+.admin-pager {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--space-3) var(--space-5);
+  background: transparent;
+  border-top: 1px solid var(--border-color-light);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+
+  .ant-pagination {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .ant-pagination-item {
+    border-radius: var(--radius-md) !important;
+    transition: all var(--transition-fast) !important;
+    border-color: var(--border-color);
+
+    &:hover {
+      border-color: var(--color-primary) !important;
+    }
+
+    &.ant-pagination-item-active {
+      border-color: var(--color-primary) !important;
+      background: var(--color-primary);
+
+      a {
+        color: #fff;
+      }
+    }
+  }
+
+  .ant-pagination-prev,
+  .ant-pagination-next {
+    border-radius: var(--radius-md) !important;
+    transition: all var(--transition-fast) !important;
+
+    &:hover {
+      border-color: var(--color-primary) !important;
+    }
+
+    .ant-pagination-item-link {
+      border-radius: var(--radius-md) !important;
+    }
+  }
+
+  .ant-pagination-total-text {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-right: var(--space-2);
+  }
+
+  .ant-pagination-options {
+    margin-left: var(--space-2);
+
+    .ant-select-selector {
+      border-radius: var(--radius-md) !important;
+      border-color: var(--border-color);
+      transition: all var(--transition-fast) !important;
+
+      &:hover {
+        border-color: var(--color-primary) !important;
+      }
+    }
+  }
+
+  .ant-pagination-options-quick-jumper {
+    color: var(--text-muted);
+    font-size: 13px;
+
+    input {
+      border-radius: var(--radius-md) !important;
+      border-color: var(--border-color);
+      transition: all var(--transition-fast) !important;
+
+      &:hover,
+      &:focus {
+        border-color: var(--color-primary) !important;
+      }
+    }
+  }
+}

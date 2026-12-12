@@ -1,0 +1,24 @@
+schema:
+  - schema.graphqls
+
+exec:
+  filename: graph/graph_gen.go
+  package: graph
+
+model:
+  filename: model/models_gen.go
+  package: model
+
+skip_mod_tidy: true
+
+models:
+  ID:
+    model:
+      - github.com/99designs/gqlgen/graphql.ID
+  Int:
+    model:
+      - github.com/99designs/gqlgen/graphql.Int32
+
+  Time:
+    model:
+      - github.com/leyramu/lersosa/pkg/graphql.Time

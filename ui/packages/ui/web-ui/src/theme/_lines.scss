@@ -1,0 +1,327 @@
+// ============================================================
+// Line Animations - 线条流光动画
+// ============================================================
+
+@use '../styles/variables' as *;
+
+// 流光线条
+.glow-line {
+  position: relative;
+  height: 2px;
+  background: var(--border-color-light);
+  overflow: hidden;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, var(--color-primary), var(--color-success), transparent);
+    animation: glowLineMove 2s linear infinite;
+  }
+}
+
+@keyframes glowLineMove {
+  0% {
+    left: -100%;
+  }
+  100% {
+    left: 100%;
+  }
+}
+
+// 渐变边框
+.gradient-border {
+  position: relative;
+  border: none !important;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: inherit;
+    padding: 2px;
+    background: linear-gradient(135deg, var(--color-primary), var(--color-success), var(--color-warning));
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: gradientBorderRotate 3s linear infinite;
+  }
+}
+
+@keyframes gradientBorderRotate {
+  0% {
+    background-position: 0 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0 50%;
+  }
+}
+
+// 虚线流动
+.dashed-flow {
+  stroke-dasharray: 10, 5;
+  stroke-dashoffset: 0;
+  animation: dashFlow 1s linear infinite;
+}
+
+@keyframes dashFlow {
+  to {
+    stroke-dashoffset: -15;
+  }
+}
+
+// 能量流
+.energy-flow {
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(91, 156, 246, 0.2) 25%,
+      rgba(103, 194, 58, 0.2) 50%,
+      rgba(230, 162, 60, 0.2) 75%,
+      transparent 100%
+    );
+    background-size: 200% 100%;
+    animation: energyFlow 3s linear infinite;
+  }
+}
+
+@keyframes energyFlow {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+// 扫描线
+.scan-line {
+  position: relative;
+  overflow: hidden;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--color-primary), transparent);
+    animation: scanLine 3s linear infinite;
+  }
+}
+
+@keyframes scanLine {
+  0% {
+    top: 0;
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+// 霓虹灯效果
+.neon-line {
+  position: relative;
+  height: 4px;
+  background: transparent;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--color-primary);
+    box-shadow:
+      0 0 5px var(--color-primary),
+      0 0 10px var(--color-primary),
+      0 0 20px var(--color-primary),
+      0 0 40px var(--color-primary);
+    animation: neonPulse 2s ease-in-out infinite;
+  }
+}
+
+@keyframes neonPulse {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+// 进度流光
+.progress-glow {
+  position: relative;
+  height: 4px;
+  background: var(--border-color-light);
+  border-radius: 2px;
+  overflow: hidden;
+
+  &__fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    background: linear-gradient(90deg, var(--color-primary), var(--color-success));
+    border-radius: 2px;
+    transition: width $transition-base;
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      animation: shimmer 1.5s infinite;
+    }
+  }
+}
+
+// 脉冲点
+.pulse-dot {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  background: var(--color-primary);
+  border-radius: 50%;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: var(--color-primary);
+    transform: translate(-50%, -50%);
+    animation: pulseDot 2s ease-out infinite;
+  }
+
+  &::after {
+    animation-delay: 1s;
+  }
+}
+
+@keyframes pulseDot {
+  0% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.5;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(3);
+    opacity: 0;
+  }
+}
+
+// 连接线动画
+.connection-line {
+  stroke-dasharray: 5, 5;
+  stroke-dashoffset: 0;
+  animation: connectionFlow 2s linear infinite;
+}
+
+@keyframes connectionFlow {
+  to {
+    stroke-dashoffset: -10;
+  }
+}
+
+// 光点移动
+.moving-dot {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: var(--color-primary);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--color-primary);
+    animation: dotMove 3s ease-in-out infinite;
+  }
+}
+
+@keyframes dotMove {
+  0% {
+    top: 0;
+    left: 0;
+  }
+  25% {
+    top: 100%;
+    left: 50%;
+  }
+  50% {
+    top: 50%;
+    left: 100%;
+  }
+  75% {
+    top: 0;
+    left: 50%;
+  }
+  100% {
+    top: 0;
+    left: 0;
+  }
+}
+
+// 波浪线
+.wave-line {
+  position: relative;
+  height: 40px;
+  overflow: hidden;
+
+  svg {
+    position: absolute;
+    bottom: 0;
+    width: 200%;
+    animation: waveLine 4s linear infinite;
+  }
+}
+
+@keyframes waveLine {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}

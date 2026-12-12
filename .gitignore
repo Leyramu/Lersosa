@@ -13,9 +13,12 @@
 
 # Dependency directories (remove the comment below to include it)
 vendor/
+!ui/packages/shells/official/src/vendor
 
 # Go workspace file
 go.work
+go.work.sum
+**/go.sum
 
 # Compiled Object files, Static and Dynamic libs (Shared Objects)
 *.o
@@ -34,15 +37,35 @@ bin/
 
 # Develop tools
 .vscode/
+.air/
 .idea/
+.codex/
+.agents/
+.serena/
+.superpowers/
+.codebase-index/
 *.swp
 
+# Bazel build outputs
+/.bazel/
+/.bazelbsp/
 
-*.csr
-*.srl
-/doc/config/ssl/**/*.conf
-/doc/config/ssl/ca/*-key.pem
+# SSL
+/docs/config/ssl/dev/**/*.csr
+/docs/config/ssl/dev/**/*.srl
+/docs/config/ssl/dev/crl/**
+/docs/config/ssl/dev/**/*.conf
+/docs/config/ssl/dev/**/private/*-key-nopass.pem
+/docs/config/ssl/dev/ca/private/*-key.pem
+/docs/config/ssl/dev/ca/issues/**
+/docs/config/ssl/dev/ca/index.*
+/docs/config/ssl/dev/ca/serial*
+/docs/config/ssl/dev/scripts/.env*
+/docs/config/ssl/prod/
+/docs/config/ssl/prod/scripts/.env*
 
-/doc/db/
-/tmp/
+/docs/db/
+/docs/reports/
+/docs/superpowers/
+tmp/
 /docker/

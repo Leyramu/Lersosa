@@ -1,16 +1,14 @@
 package domain
 
 import (
-	fileAbility "lersosa/app/resource/service/internal/domain/file/ability"
-	ossconfigAbility "lersosa/app/resource/service/internal/domain/ossconfig/ability"
-	ossconfigFactory "lersosa/app/resource/service/internal/domain/ossconfig/factory"
+	"github.com/goforj/wire"
 
-	"github.com/google/wire"
+	ossAbility "github.com/leyramu/lersosa/app/resource/service/internal/domain/oss/ability"
+	ossConfigAbility "github.com/leyramu/lersosa/app/resource/service/internal/domain/ossconfig/ability"
 )
 
-// ProviderSet 领域提供者.
+// ProviderSet 领域提供者。
 var ProviderSet = wire.NewSet(
-	ossconfigAbility.NewDomainService,
-	ossconfigFactory.NewDomainFactory,
-	fileAbility.NewDomainService,
+	ossAbility.NewOssDomainService,
+	ossConfigAbility.NewOssConfigDomainService,
 )

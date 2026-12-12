@@ -1,0 +1,18 @@
+# Keep source directories in the Bazel IDE project and skip local build outputs.
+ignore_directories([
+    ".idea",
+    # Skip generated content below these roots without excluding the roots in the IDE.
+    ".bazel/*",
+    "tmp/*",
+    "components/python/.cache",
+    "components/python/**/.venv",
+    "components/rust/.vcpkg",
+    "components/rust/target",
+    "components/rust/tmp",
+    "ui/**/.expo",
+    "ui/**/dist",
+    "ui/**/dist-ssr",
+    "ui/**/node_modules",
+    "ui/bin",
+    "ui/tmp",
+])

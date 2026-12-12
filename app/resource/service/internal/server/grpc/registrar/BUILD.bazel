@@ -1,0 +1,17 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "registrar",
+    srcs = [
+        "grpc_registrar.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/app/resource/service/internal/server/grpc/registrar",
+    visibility = ["//app/resource/service:__subpackages__"],
+    deps = [
+        "//api/resource/service/oss/v1:oss",
+        "//api/resource/service/ossconfig/v1:ossconfig",
+        "//app/resource/service/internal/adapter/oss/rpc",
+        "//app/resource/service/internal/adapter/ossconfig/rpc",
+        "@com_github_go_kratos_kratos_v3//transport/grpc",
+    ],
+)

@@ -1,0 +1,40 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "known",
+    srcs = [
+        "known_controller.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/app/bff/web/internal/controller/web/stellar/known",
+    visibility = ["//app/bff/web:__subpackages__"],
+    deps = [
+        "//api/bff/web/stellar/known/v1:known",
+        "//api/bff/web/stellar/known/v1/graphql/graph",
+        "//api/bff/web/stellar/known/v1/graphql/model",
+        "//api/stellar/service/known/v1:known",
+        "//app/bff/web/internal/acl/stellar/known/convertor",
+        "//app/bff/web/internal/executor/stellar/known",
+        "//pkg/graphql",
+        "//pkg/security",
+        "//pkg/utils/time",
+        "@com_github_99designs_gqlgen//graphql/executor",
+        "@org_golang_google_genproto_googleapis_api//httpbody",
+    ],
+)
+
+go_test(
+    name = "known_test",
+    srcs = [
+        "known_controller_test.go",
+    ],
+    embed = [":known"],
+    deps = [
+        "//api/bff/web/stellar/known/v1:known",
+        "//api/stellar/service/known/v1:known",
+        "//app/bff/web/internal/client/stellar",
+        "//app/bff/web/internal/executor/stellar/known",
+        "//pkg/security",
+        "@org_golang_google_genproto_googleapis_api//httpbody",
+        "@org_golang_google_grpc//:grpc",
+    ],
+)

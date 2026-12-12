@@ -1,0 +1,2 @@
+# gazelle:prefix github.com/leyramu/lersosa/app/bff/web/internal
+# Gazelle populates Go targets here when source files are present.

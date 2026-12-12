@@ -1,0 +1,96 @@
+syntax = "proto3";
+package service.candidate.v1.proto;
+option go_package = "github.com/leyramu/lersosa/api/stellar/service/candidate/v1;v1";
+import "google/protobuf/timestamp.proto";
+import "buf/validate/validate.proto";
+message CandidateObservation {
+ string name = 1 [
+  (buf.validate.field).string.min_len = 1,
+  (buf.validate.field).string.max_len = 100,
+   (buf.validate.field).string.pattern = "[^\\p{Z}\\x{0009}-\\x{000D}\\x{0085}]"
+ ];
+  optional double period = 2 [(buf.validate.field).double = {finite: true, gte: 0}];
+  optional double dispersion_measure = 3 [(buf.validate.field).double = {finite: true, gte: 0}];
+  optional double ra_deg = 4 [(buf.validate.field).double = {finite: true, gte: 0, lt: 360}];
+  optional double dec_deg = 5 [(buf.validate.field).double = {finite: true, gte: -90, lte: 90}];
+  optional double galactic_longitude = 6 [(buf.validate.field).double.finite = true];
+  optional double galactic_latitude = 7 [(buf.validate.field).double.finite = true];
+ optional string survey_name = 8 [
+  (buf.validate.field).string.max_len = 50
+ ];
+}
+message CandidateTypeReference {
+ int64 id = 1 [
+  (buf.validate.field).int64.gte = 1000000000000000
+ ];
+ string code = 2 [
+  (buf.validate.field).string.min_len = 1,
+  (buf.validate.field).string.max_len = 50,
+   (buf.validate.field).string.pattern = "[^\\p{Z}\\x{0009}-\\x{000D}\\x{0085}]"
+ ];
+}
+message CandidateKnownReference {
+ int64 id = 1 [
+  (buf.validate.field).int64.gte = 1000000000000000
+ ];
+ int64 type_id = 2 [
+  (buf.validate.field).int64.gte = 1000000000000000
+ ];
+  optional double ra_deg = 3 [(buf.validate.field).double = {finite: true, gte: 0, lt: 360}];
+  optional double dec_deg = 4 [(buf.validate.field).double = {finite: true, gte: -90, lte: 90}];
+  optional double period = 5 [(buf.validate.field).double = {finite: true, gte: 0}];
+  optional double dispersion_measure = 6 [(buf.validate.field).double = {finite: true, gte: 0}];
+}
+message CandidateData {
+ int64 id = 1;
+ int64 info_id = 2;
+ int64 type_id = 3;
+ int64 oss_id = 4;
+ double score = 5;
+ string review_status = 6;
+ string current_stage = 7;
+ CandidateObservation observation = 8;
+ google.protobuf.Timestamp create_time = 9;
+ google.protobuf.Timestamp update_time = 10;
+  bool del_flag = 11;
+ repeated CandidateMatchData matches = 12;
+ CandidateDiscoveryData discovery = 13;
+}
+message CandidateMatchData {
+ int64 id = 1;
+  int64 status_id = 2;
+ int64 known_id = 3;
+ double match_score = 4;
+ optional double angular_distance = 5;
+ optional double period_diff = 6;
+ optional double dm_diff = 7;
+ optional string match_reason = 8;
+}
+message CandidateDiscoveryData {
+ int64 id = 1;
+  int64 status_id = 2;
+ int64 type_id = 3;
+ optional string name = 4;
+ optional string provisional_name = 5;
+ optional double period = 6;
+ optional double dispersion_measure = 7;
+ double ra_deg = 8;
+ double dec_deg = 9;
+ optional double galactic_longitude = 10;
+ optional double galactic_latitude = 11;
+ string discovery_status = 12;
+ google.protobuf.Timestamp create_time = 13;
+ google.protobuf.Timestamp update_time = 14;
+  optional string remark = 15;
+}
+message CandidateHistoryData {
+ int64 id = 1;
+  int64 status_id = 2;
+  int64 user_id = 3;
+  optional string user_name = 4;
+ string action = 5;
+ string before_data = 6;
+ string after_data = 7;
+ optional string remark = 8;
+ google.protobuf.Timestamp create_time = 9;
+}

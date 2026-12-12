@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 2,
+  "contractVersion": "2",
+  "name": "oss",
+  "packageName": "@lersosa/module-oss",
+  "version": "1.0.0",
+  "domain": "oss",
+  "access": "session",
+  "artifacts": [
+    {
+      "target": "web",
+      "entry": "/remotes/oss/remote.js",
+      "views": [
+        {
+          "id": "system/oss/index",
+          "component": "system/oss/index"
+        },
+        {
+          "id": "system/oss/osspage",
+          "component": "system/oss/osspage"
+        },
+        {
+          "id": "system/oss/config",
+          "component": "system/oss/config"
+        },
+        {
+          "id": "system/ossconfig/index",
+          "component": "system/ossconfig/index"
+        },
+        {
+          "id": "system/oss/ossconfigpage",
+          "component": "system/oss/ossconfigpage"
+        }
+      ],
+      "manifestExport": "ossRemoteManifest",
+      "configureExport": "configureOssRemote"
+    }
+  ],
+  "capabilities": [],
+  "permissions": [],
+  "requiredHostServices": [
+    "request",
+    "locale"
+  ],
+  "shared": {
+    "react": {
+      "singleton": true,
+      "requiredVersion": "^19.2.8"
+    },
+    "react-dom": {
+      "singleton": true,
+      "requiredVersion": "^19.2.8"
+    }
+  },
+  "owner": {
+    "team": "admin-platform",
+    "codeowners": [
+      "@lersosa/admin-platform"
+    ],
+    "oncall": "admin-platform"
+  },
+  "health": {
+    "url": "/remotes/oss/remote.manifest.json",
+    "timeoutMs": 2000
+  },
+  "deployment": {
+    "artifactDir": "remotes/oss",
+    "publicBase": "/remotes/oss/"
+  }
+}

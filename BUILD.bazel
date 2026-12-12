@@ -1,0 +1,22 @@
+load("@gazelle//:def.bzl", "gazelle")
+
+# gazelle:prefix github.com/leyramu/lersosa
+# Scan both wireinject and !wireinject sources without changing Go compile tags.
+# gazelle:build_tags wireinject
+# gazelle:resolve go github.com/go-kratos/kratos/contrib/registry/etcd/v3 @com_github_go_kratos_kratos_contrib_registry_etcd_v3//:etcd
+# Register Proto sources; Go code generation remains owned by Buf.
+# gazelle:proto package
+# gazelle:go_generate_proto false
+# gazelle:resolve proto buf/validate/validate.proto @protovalidate//proto/protovalidate/buf/validate:validate_proto
+# gazelle:resolve proto google/api/annotations.proto @googleapis//google/api:annotations_proto
+# gazelle:resolve proto google/api/httpbody.proto @googleapis//google/api:httpbody_proto
+# gazelle:exclude ui
+# gazelle:exclude components
+# gazelle:exclude docs
+# gazelle:exclude deploy
+# gazelle:exclude docker
+# gazelle:exclude tmp
+# gazelle:exclude .bazel
+# gazelle:exclude .bazelbsp
+
+gazelle(name = "gazelle")

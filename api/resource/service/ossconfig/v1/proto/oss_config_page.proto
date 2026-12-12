@@ -1,0 +1,72 @@
+syntax = "proto3";
+
+package service.ossconfig.v1.proto;
+
+option go_package = "github.com/leyramu/lersosa/api/resource/service/ossconfig/v1;v1";
+
+import "google/protobuf/timestamp.proto";
+import "buf/validate/validate.proto";
+
+// 获取资源配置分页请求
+message OssConfigPageRequest {
+  int64 page_num = 1 [
+    (buf.validate.field).int64.gte = 1
+  ];
+
+  int64 page_size = 2 [
+    (buf.validate.field).int64.gte = 1,
+    (buf.validate.field).int64.lte = 500
+  ];
+
+  string config_key = 3 [
+    (buf.validate.field).string.max_len = 20
+  ];
+
+  string bucket_name = 4 [
+    (buf.validate.field).string.max_len = 255
+  ];
+
+  string service = 5 [
+    (buf.validate.field).string.max_len = 32
+  ];
+
+  optional bool is_default = 6;
+
+  optional bool is_enable = 7;
+
+  // Optional ID-set filter for native batch reads; intersects existing filters.
+  repeated int64 ids = 8 [
+    (buf.validate.field).repeated.max_items = 100,
+    (buf.validate.field).repeated.items.int64.gte = 1000000000000000
+  ];
+}
+
+// 获取资源配置分页响应
+message OssConfigPageReply {
+  // 资源配置
+  message OssConfig {
+    int64 oss_config_id = 1;
+    string config_key = 2;
+    string access_key = 3;
+    string secret_key = 4;
+    string bucket_name = 5;
+    optional string prefix = 6;
+    string endpoint = 7;
+    optional string domain = 8;
+    optional string region = 9;
+    string access_policy = 10;
+    string service = 11;
+    bool is_https = 12;
+    bool is_default = 13;
+    bool is_enable = 14;
+    optional int64 create_dept = 15;
+    optional int64 create_by = 16;
+    google.protobuf.Timestamp create_time = 17;
+    optional int64 update_by = 18;
+    google.protobuf.Timestamp update_time = 19;
+    optional string remark = 20;
+  }
+
+  repeated OssConfig rows = 1;
+  int32 total = 2;
+}

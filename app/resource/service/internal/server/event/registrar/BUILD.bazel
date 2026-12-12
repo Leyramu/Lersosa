@@ -1,0 +1,15 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "registrar",
+    srcs = [
+        "event_registrar.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/app/resource/service/internal/server/event/registrar",
+    visibility = ["//app/resource/service:__subpackages__"],
+    deps = [
+        "//app/resource/service/internal/adapter/oss/event",
+        "//app/resource/service/internal/adapter/ossconfig/event",
+        "//pkg/event",
+    ],
+)

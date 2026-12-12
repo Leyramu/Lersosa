@@ -1,0 +1,14 @@
+version: 2
+exit_zero: false
+
+secret:
+  ignored_paths:
+    - pkg/db/ent/**
+    - "**/*.pb.go"
+    - docker/nginx/html/assets/**
+    - "**/node_modules/**"
+    - "**/target/**"
+    - "**/dist/**"
+    - "**/build/**"
+    - "**/bin/**"
+    - "**/vendor/**"

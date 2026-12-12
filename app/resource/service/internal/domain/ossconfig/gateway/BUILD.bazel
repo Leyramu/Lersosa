@@ -1,0 +1,22 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+_GATEWAY_SOURCES = glob(["*.go"], exclude = ["*_test.go"], allow_empty = True)
+_GATEWAY_TESTS = glob(["*_test.go"], allow_empty = True)
+_GATEWAY_BAD_NAME = [n for n in _GATEWAY_SOURCES if not (n.startswith("oss_config_") and n.endswith("_gateway.go"))]
+_GATEWAY_ORPHAN_TESTS = [t for t in _GATEWAY_TESTS if t[:-8] + ".go" not in _GATEWAY_SOURCES]
+fail("架构违规：gateway 包只允许 oss_config_<可选中间名>_gateway.go，以下文件不符合：%s" % (_GATEWAY_BAD_NAME,)) if _GATEWAY_BAD_NAME else None
+fail("架构违规：gateway 包必须至少包含一个以 oss_config_ 开头且以 _gateway.go 结尾的源文件") if not _GATEWAY_SOURCES else None
+fail("架构违规：以下测试文件没有同名源文件：%s" % (_GATEWAY_ORPHAN_TESTS,)) if _GATEWAY_ORPHAN_TESTS else None
+
+go_library(
+    name = "gateway",
+    srcs = [
+        "oss_config_gateway.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/app/resource/service/internal/domain/ossconfig/gateway",
+    visibility = [
+        "//app/resource/service/internal/domain/ossconfig/ability:__pkg__",
+        "//app/resource/service/internal/infrastructure/ossconfig:__subpackages__",
+    ],
+    deps = ["//app/resource/service/internal/domain/ossconfig/model"],
+)

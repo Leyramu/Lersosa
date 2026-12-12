@@ -1,0 +1,51 @@
+scalar Time
+
+type Query {
+  stellarType(id: ID!): StellarType
+  stellarTypes(page: Int!, pageSize: Int!, typeCode: String, typeName: String, description: String, color: String, sort: Int, isEnable: Boolean, beginTime: Time, endTime: Time): StellarTypePage!
+}
+
+type Mutation {
+    importStellarTypes(file: TypeImportFileInput!): Boolean!
+  saveStellarType(input: StellarTypeInput!): Boolean!
+  modifyStellarType(input: StellarTypeInput!): Boolean!
+  removeStellarTypes(ids: [ID!]!): Boolean!
+}
+
+type StellarType {
+  id: ID!
+  typeCode: String!
+  typeName: String!
+  description: String
+  color: String
+  sort: Int!
+    isEnable: Boolean!
+  createDept: ID
+  createBy: ID
+  createTime: Time!
+  updateBy: ID
+  updateTime: Time!
+}
+
+type StellarTypePage {
+  rows: [StellarType!]!
+  total: Int!
+}
+
+input StellarTypeInput {
+  id: ID
+  typeCode: String!
+  typeName: String!
+  description: String
+  color: String
+  sort: Int!
+    isEnable: Boolean!
+  createDept: ID
+  createBy: ID
+  updateBy: ID
+}
+
+input TypeImportFileInput {
+    originalName: String!
+    fileSize: String!
+}

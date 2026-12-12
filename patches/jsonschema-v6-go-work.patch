@@ -1,0 +1,13 @@
+diff --git a/go.work b/go.work
+deleted file mode 100644
+--- a/go.work
++++ /dev/null
+@@ -1,8 +0,0 @@
+-go 1.21.1
+-
+-use (
+-	.
+-	./cmd/jv
+-)
+-
+-// replace github.com/santhosh-tekuri/jsonschema/v6 v6.0.2 => ./

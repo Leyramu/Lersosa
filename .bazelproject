@@ -1,0 +1,15 @@
+# This project view file may be overwritten by the Bazel plugin.
+# To use it as default, place it in the Bazel module or workspace root directory.
+# For more options, see project view file documentation: https://www.jetbrains.com/help/idea/bazel-project-view.html
+
+# Keep the project tree visible while limiting Bazel target discovery.
+derive_targets_from_directories: false
+directories: .
+
+targets:
+    //api/...
+    //app/...
+    //pkg/...
+
+# Uncomment this line to make indexing quicker:
+# import_depth: 0

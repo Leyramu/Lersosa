@@ -1,0 +1,14 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "timeout",
+    srcs = [
+        "timeout_interceptor.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/app/bff/web/internal/server/http/interceptor/timeout",
+    visibility = ["//app/bff/web:__subpackages__"],
+    deps = [
+        "//pkg/graphql",
+        "@org_golang_google_protobuf//types/known/durationpb",
+    ],
+)

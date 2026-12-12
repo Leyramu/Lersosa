@@ -1,0 +1,11 @@
+syntax = "proto3";
+package service.candidate.v1.proto;
+option go_package = "github.com/leyramu/lersosa/api/stellar/service/candidate/v1;v1";
+import "buf/validate/validate.proto";
+import "service/candidate/v1/proto/candidate_type.proto";
+message CandidateGetRequest {
+ int64 id = 1 [
+  (buf.validate.field).int64.gte = 1000000000000000
+ ];
+}
+message CandidateGetReply { CandidateData candidate = 1; }

@@ -1,0 +1,15 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "resource",
+    srcs = [
+        "oss_client.go",
+        "oss_config_client.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/app/bff/web/internal/client/resource",
+    visibility = ["//app/bff/web:__subpackages__"],
+    deps = [
+        "//api/resource/service/oss/v1:oss",
+        "//api/resource/service/ossconfig/v1:ossconfig",
+    ],
+)

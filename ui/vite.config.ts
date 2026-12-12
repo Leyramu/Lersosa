@@ -1,201 +1,158 @@
-import {defineConfig, loadEnv} from 'vite';
-import createPlugins from './vite/plugins';
-import fs from 'node:fs';
-import https from 'node:https';
-import path from 'path';
+/*
+ * Copyright (c) 2026 Leyramu Group. All rights reserved.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ * This project (Lersosa), including its source code, documentation, and any associated materials, is the intellectual property of Leyramu. No part of this software may be reproduced, distributed, or transmitted in any form or by any means, including photocopying, recording, or other electronic or mechanical methods, without the prior written permission of the copyright owner, Miraitowa_zcx, except in the case of brief quotations embodied in critical reviews and certain other noncommercial uses permitted by copyright law.
+ *
+ * For inquiries related to licensing or usage outside the scope of this notice, please contact the copyright holder at 2038322151@qq.com.
+ *
+ * The author disclaims all warranties, express or implied, including but not limited to the warranties of merchantability and fitness for a particular purpose. Under no circumstances shall the author be liable for any special, incidental, indirect, or consequential damages arising from the use of this software.
+ *
+ * By using this project, users acknowledge and agree to abide by these terms and conditions.
+ */
 
-const defaultConfig = {
-  key: 'certs/lersosa-vite-server-key.pem',
-  cert: 'certs/lersosa-vite-server-cert.pem',
-  ca: 'certs/lersosa-ca-cert.pem',
-  clientKey: 'certs/lersosa-vite-client-key.pem',
-  clientCert: 'certs/lersosa-vite-client-cert.pem',
-  url: 'https://localhost:8004',
-} as const;
+import { defineConfig, defineProject, loadEnv } from 'vite-plus';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { discoverWorkspaces } from '@lersosa/tooling-workspace/discovery';
+import {createReactCompiler} from '@lersosa/tooling-vite/plugins';
 
-function isTrue(value?: string, defaultValue = false): boolean {
-  if (value == null || value === '') {
-    return defaultValue;
-  }
-
-  return ['true', '1', 'yes', 'on'].includes(value.toLowerCase());
-}
-
-function resolveFilePath(filePath: string): string {
-  return path.isAbsolute(filePath) ? filePath : path.resolve(__dirname, filePath);
-}
-
-function readOptionalFile(filePath?: string): Buffer | undefined {
-  if (!filePath) {
-    return undefined;
-  }
-
-  const absolutePath = resolveFilePath(filePath);
-  if (!fs.existsSync(absolutePath)) {
-    return undefined;
-  }
-
-  return fs.readFileSync(absolutePath);
-}
-
-function createHttpsOptions(env: Record<string, string>) {
-  const httpsEnabled = isTrue(env.VITE_APP_HTTPS, false);
-  if (!httpsEnabled) {
-    return undefined;
-  }
-
-  const keyPath = env.VITE_APP_HTTPS_KEY || defaultConfig.key;
-  const certPath = env.VITE_APP_HTTPS_CERT || defaultConfig.cert;
-  const caPath = env.VITE_APP_HTTPS_CA || defaultConfig.ca;
-
-  const key = readOptionalFile(keyPath);
-  const cert = readOptionalFile(certPath);
-  const ca = readOptionalFile(caPath);
-
-  if (!key || !cert) {
-    throw new Error(
-      `HTTPS 已启用，但未找到证书文件。请检查 VITE_APP_HTTPS_KEY / VITE_APP_HTTPS_CERT，当前 key=${resolveFilePath(keyPath)}, cert=${resolveFilePath(certPath)}`
-    );
-  }
-
-  return {
-    key,
-    cert,
-    ...(ca ? { ca } : {}),
-    minVersion: 'TLSv1.2' as const,
-  };
-}
-
-function createProxyAgent(env: Record<string, string>, target: string) {
-  if (!/^https:\/\//i.test(target)) {
-    return undefined;
-  }
-
-  const secure = isTrue(env.VITE_APP_PROXY_SECURE, true);
-  const caPath = env.VITE_APP_PROXY_CA || env.VITE_APP_HTTPS_CA || defaultConfig.ca;
-  const clientKeyPath = env.VITE_APP_PROXY_CLIENT_KEY || defaultConfig.clientKey;
-  const clientCertPath = env.VITE_APP_PROXY_CLIENT_CERT || defaultConfig.clientCert;
-  const ca = readOptionalFile(caPath);
-  const key = readOptionalFile(clientKeyPath);
-  const cert = readOptionalFile(clientCertPath);
-  const passphrase = env.VITE_APP_PROXY_CLIENT_PASSPHRASE;
-
-  if ((key && !cert) || (!key && cert)) {
-    throw new Error(
-      `HTTPS 代理的客户端证书配置不完整。请同时提供 VITE_APP_PROXY_CLIENT_KEY 与 VITE_APP_PROXY_CLIENT_CERT，当前 key=${resolveFilePath(clientKeyPath)}, cert=${resolveFilePath(clientCertPath)}`
-    );
-  }
-
-  return new https.Agent({
-    ...(ca ? { ca } : {}),
-    ...(key ? { key } : {}),
-    ...(cert ? { cert } : {}),
-    ...(passphrase ? { passphrase } : {}),
-    rejectUnauthorized: secure,
+const root = import.meta.dirname;
+const projects = discoverWorkspaces(root)
+  .filter(
+    (pkg) =>
+      pkg.layer !== 'deployment' && /\bvp test\b/.test(JSON.parse(readFileSync(resolve(pkg.rootDir, 'package.json'), 'utf8')).scripts?.test ?? '')
+  )
+  .map((workspace) => {
+    const packageRoot = workspace.rootDir;
+    return defineProject({
+      root: packageRoot,
+      cacheDir: resolve(root, 'tmp/vite-cache/tests', workspace.name.replace(/\//g, '-')),
+      resolve: { alias: { '@': resolve(packageRoot, 'src') } },
+        plugins: workspace.name === '@lersosa/module-system' ? [createReactCompiler(resolve(packageRoot, 'src'))] : [],
+      test: {
+        name: workspace.name,
+        // Browser storage is supplied by test doubles, not Node's experimental Web Storage.
+        execArgv: ['--no-experimental-webstorage'],
+        // TypeScript's native synchronous API names Windows pipes with process.pid.
+        ...(['@lersosa/tooling-architecture-rules', '@lersosa/tooling-workspace'].includes(workspace.name) ? { pool: 'forks' as const } : {}),
+        // Native compiler scans must not contend with frontend tests or rule fixtures.
+        sequence: {
+          groupOrder: workspace.name === '@lersosa/tooling-workspace' ? 2 : workspace.name === '@lersosa/tooling-architecture-rules' ? 1 : 0
+        },
+        include: ['tests/**/*.test.{ts,tsx}'],
+        env: loadEnv('development', packageRoot, 'VITE_')
+      }
+    });
   });
-}
 
-// https://vite.dev/config/
-export default defineConfig(({ mode, command }) => {
-  // 加载环境变量
-  const env = loadEnv(mode, process.cwd());
-  const isBuild = command === 'build';
-  const apiTarget = env.VITE_APP_API_URL || defaultConfig.url;
-  const httpsOptions = createHttpsOptions(env);
-  const proxySecure = isTrue(env.VITE_APP_PROXY_SECURE, true);
-  const proxyAgent = createProxyAgent(env, apiTarget);
-
-  return {
-    // 基础路径（可通过环境变量配置）
-    base: env.VITE_APP_BASE_PATH || '/',
-
-    // 路径别名配置
-    resolve: {
-      alias: {
-        '@': path.resolve(__dirname, './src'),
-      },
-      extensions: ['.mjs', '.js', '.ts', '.jsx', '.tsx', '.json'],
+export default defineConfig({
+  run: { cache: true },
+  cacheDir: resolve(root, 'tmp/vite-cache/tests/runner'),
+  test: {
+    pool: 'threads',
+    maxWorkers: 4,
+    projects
+  },
+  lint: {
+    'plugins': ['typescript', 'unicorn', 'oxc', 'react'],
+    'categories': {
+      'correctness': 'error'
     },
-
-    // 插件配置
-    plugins: createPlugins(env, isBuild),
-
-    // 开发服务器配置
-    server: {
-      host: '0.0.0.0',
-      port: Number(env.VITE_APP_PORT) || 3000,
-      https: httpsOptions,
-      open: true, // 自动打开浏览器
-      proxy: {
-        '/api': {
-          target: apiTarget,
-          changeOrigin: isTrue(env.VITE_APP_PROXY_CHANGE_ORIGIN, true),
-          ws: true, // 支持 WebSocket
-          secure: proxySecure,
-          ...(proxyAgent ? { agent: proxyAgent } : {}),
-          rewrite: (path) => path.replace(/^\/api/, ''),
-        },
-      },
+    'rules': {
+      'no-debugger': 'error',
+      'no-loss-of-precision': 'error',
+      'no-unused-vars': 'allow',
+      'typescript/no-unused-vars': 'allow',
+      'typescript/no-explicit-any': 'warn',
+      'typescript/no-non-null-assertion': 'warn',
+      'typescript/consistent-type-imports': 'warn',
+      'typescript/ban-ts-comment': 'warn',
+      'typescript/no-unsafe-declaration-merging': 'error',
+      'typescript/no-duplicate-enum-values': 'error',
+      'typescript/no-extra-non-null-assertion': 'error',
+      'typescript/no-misused-new': 'error',
+      'typescript/no-unsafe-function-type': 'warn',
+      'typescript/no-wrapper-object-types': 'warn',
+      'typescript/triple-slash-reference': 'error',
+      'typescript/adjacent-overload-signatures': 'error',
+      'typescript/no-import-type-side-effects': 'error',
+      'typescript/prefer-as-const': 'error',
+      'react/rules-of-hooks': 'error',
+      'react/exhaustive-deps': 'warn',
+      'react/set-state-in-effect': 'warn',
+      'unicorn/prefer-string-starts-ends-with': 'warn',
+      'unicorn/no-useless-spread': 'warn',
+      'vite-plus/prefer-vite-plus-imports': 'error',
+      'typescript/no-base-to-string': 'warn',
+      'typescript/no-floating-promises': 'warn',
+      'typescript/restrict-template-expressions': 'warn',
+      'typescript/no-redundant-type-constituents': 'warn',
+      'typescript/await-thenable': 'warn',
+      'typescript/no-misused-spread': 'warn',
+      'typescript/unbound-method': 'warn',
+      'typescript/no-meaningless-void-operator': 'warn',
+      'typescript/no-duplicate-type-constituents': 'warn'
     },
-
-    preview: {
-      host: '0.0.0.0',
-      port: Number(env.VITE_APP_PORT) || 3000,
-      https: httpsOptions,
+    'env': {
+      'builtin': true,
+      'browser': true
     },
-
-    // CSS 配置
-    css: {
-      preprocessorOptions: {
-        scss: {
-          silenceDeprecations: ['legacy-js-api'],
-        },
-      },
+    'ignorePatterns': ['dist/', 'node_modules/', '**/*.d.ts', 'tmp/**', 'deploy/**', '**/dist/**', 'packages/shells/official/src/vendor/**'],
+    'options': {
+      'typeAware': true,
+      'typeCheck': true
     },
-
-    // 构建优化配置
-    build: {
-      outDir: 'dist',
-      sourcemap: isBuild ? false : 'inline',
-      rollupOptions: {
-        output: {
-          // 分包策略优化
-          manualChunks(id) {
-            if (id.includes('node_modules')) {
-              // React 相关库打包到 vendor
-              if (id.includes('react') || id.includes('react-dom')) {
-                return 'vendor';
-              }
-              // React Router 打包到 router
-              if (id.includes('react-router')) {
-                return 'router';
-              }
-              // Redux 相关打包到 redux
-              if (id.includes('@reduxjs') || id.includes('react-redux')) {
-                return 'redux';
-              }
-              // Radix UI 组件打包到 ui
-              if (id.includes('@radix-ui')) {
-                return 'ui';
-              }
-            }
-          },
-        },
-      },
-      chunkSizeWarningLimit: 1000, // chunk 大小警告限制（KB）
-    },
-
-    // 依赖预编译优化
-    optimizeDeps: {
-      include: [
-        'react',
-        'react-dom',
-        'react-router-dom',
-        '@reduxjs/toolkit',
-        'react-redux',
-        'axios',
-        'lucide-react',
-      ],
-    },
-  };
+    'jsPlugins': [
+      {
+        'name': 'vite-plus',
+        'specifier': 'vite-plus/oxlint-plugin'
+      }
+    ]
+  },
+  fmt: {
+    printWidth: 150,
+    tabWidth: 2,
+    useTabs: false,
+    semi: true,
+    singleQuote: true,
+    quoteProps: 'preserve',
+    jsxSingleQuote: false,
+    bracketSameLine: false,
+    trailingComma: 'none',
+    bracketSpacing: true,
+    embeddedLanguageFormatting: 'auto',
+    arrowParens: 'always',
+    proseWrap: 'preserve',
+    htmlWhitespaceSensitivity: 'css',
+    vueIndentScriptAndStyle: false,
+    sortPackageJson: false,
+    ignorePatterns: [
+      '**/dist/',
+        '**/__generated__/**',
+      '.local',
+      '.output.js',
+      '/node_modules/**',
+      '*.d.ts',
+      '**/*.svg',
+      '**/*.sh',
+      'tmp/**',
+      'deploy/**',
+      '**/.expo/**',
+      '**/public/remote.manifest.json',
+      'bun.lock'
+    ]
+  }
 });

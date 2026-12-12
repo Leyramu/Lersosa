@@ -1,0 +1,83 @@
+syntax = "proto3";
+package service.candidate.v1.proto;
+option go_package = "github.com/leyramu/lersosa/api/stellar/service/candidate/v1;v1";
+import "buf/validate/validate.proto";
+import "service/candidate/v1/proto/candidate_type.proto";
+message CandidateModifyRequest {
+ int64 id = 1 [
+  (buf.validate.field).int64.gte = 1000000000000000
+ ];
+  int64 user_id = 2 [
+  (buf.validate.field).int64.gte = 1000000000000000
+ ];
+ string request_id = 3 [
+  (buf.validate.field).string.min_len = 1,
+  (buf.validate.field).string.max_len = 128,
+   (buf.validate.field).string.pattern = "[^\\p{Z}\\x{0009}-\\x{000D}\\x{0085}]"
+ ];
+ oneof action {
+  option (buf.validate.oneof).required = true;
+
+  CandidateObservation observation = 4;
+  Screening screening = 5;
+  Review review = 6;
+  Matching matching = 7;
+  Verification verification = 8;
+  Discovery discovery = 9;
+ }
+ message Screening {
+  string direction = 1 [
+   (buf.validate.field).string = {
+    in: ["left", "right"]
+   }
+  ];
+  CandidateTypeReference type = 2 [
+   (buf.validate.field).required = true
+  ];
+ }
+  message Review {
+    option (buf.validate.message).cel = {
+      id: "candidate.review_type"
+      message: "review type is required unless keeping the current type"
+      expression: "this.keep_type || has(this.type)"
+    };
+    bool keep_type = 1;
+    CandidateTypeReference type = 2;
+  }
+ message Matching {
+  repeated CandidateKnownReference references = 1;
+  int32 limit = 2 [
+   (buf.validate.field).int32.gte = 0,
+   (buf.validate.field).int32.lte = 100
+  ];
+ }
+ message Verification {
+  string review_status = 1 [
+   (buf.validate.field).string = {
+    in: ["confirmed_known", "confirmed_new", "rejected"]
+   }
+  ];
+ }
+ message Discovery {
+  optional string name = 1 [
+   (buf.validate.field).string.max_len = 200
+  ];
+  optional string provisional_name = 2 [
+   (buf.validate.field).string.max_len = 200
+  ];
+  optional double period = 3 [(buf.validate.field).double = {finite: true, gte: 0}];
+  optional double dispersion_measure = 4 [(buf.validate.field).double = {finite: true, gte: 0}];
+  optional double ra_deg = 5 [(buf.validate.field).double = {finite: true, gte: 0, lt: 360}];
+  optional double dec_deg = 6 [(buf.validate.field).double = {finite: true, gte: -90, lte: 90}];
+  optional double galactic_longitude = 7 [(buf.validate.field).double.finite = true];
+  optional double galactic_latitude = 8 [(buf.validate.field).double.finite = true];
+  optional string discovery_status = 9 [
+   (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+   (buf.validate.field).string = {
+    in: ["candidate", "confirmed", "published", "rejected"]
+   }
+  ];
+  optional string remark = 10 [(buf.validate.field).string.max_bytes = 500];
+ }
+}
+message CandidateModifyReply {}

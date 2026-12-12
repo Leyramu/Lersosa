@@ -1,0 +1,28 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "infrastructure",
+    srcs = [
+        "infrastructure.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/app/resource/service/internal/infrastructure",
+    visibility = ["//app/resource/service:__subpackages__"],
+    deps = [
+        "//app/resource/service/internal/conf",
+        "//app/resource/service/internal/infrastructure/oss/gatewayimpl",
+        "//app/resource/service/internal/infrastructure/oss/gatewayimpl/database",
+        "//app/resource/service/internal/infrastructure/oss/gatewayimpl/database/ent",
+        "//app/resource/service/internal/infrastructure/ossconfig/gatewayimpl",
+        "//app/resource/service/internal/infrastructure/ossconfig/gatewayimpl/database",
+        "//app/resource/service/internal/infrastructure/ossconfig/gatewayimpl/database/ent",
+        "//pkg/cache",
+        "//pkg/db",
+        "//pkg/event",
+        "//pkg/idempotency",
+        "//pkg/oss",
+        "//pkg/redis",
+        "//pkg/registry",
+        "//pkg/tx",
+        "@com_github_goforj_wire//:wire",
+    ],
+)

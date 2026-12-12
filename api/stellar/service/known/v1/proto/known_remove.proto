@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package service.known.v1.proto;
+
+option go_package = "github.com/leyramu/lersosa/api/stellar/service/known/v1;v1";
+
+import "buf/validate/validate.proto";
+
+// 删除已知星体请求
+message KnownRemoveRequest {
+  repeated int64 ids = 1 [
+    (buf.validate.field).repeated.items.int64.gte = 1000000000000000,
+    (buf.validate.field).repeated.max_items = 100,
+    (buf.validate.field).repeated.unique = true,
+    (buf.validate.field).repeated.min_items = 1
+  ];
+}
+
+// 删除已知星体响应
+message KnownRemoveReply {}

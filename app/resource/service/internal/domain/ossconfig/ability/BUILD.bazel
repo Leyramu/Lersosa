@@ -1,0 +1,37 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+_ABILITY_SOURCES = glob(["*.go"], exclude = ["*_test.go"], allow_empty = True)
+_ABILITY_TESTS = glob(["*_test.go"], allow_empty = True)
+_ABILITY_ORPHAN_TESTS = [t for t in _ABILITY_TESTS if t[:-8] + ".go" not in _ABILITY_SOURCES]
+fail("架构违规：ability 包必须且仅包含 oss_config_domain_service.go，实际为 %s" % (_ABILITY_SOURCES,)) if _ABILITY_SOURCES != ["oss_config_domain_service.go"] else None
+fail("架构违规：以下测试文件没有同名源文件：%s" % (_ABILITY_ORPHAN_TESTS,)) if _ABILITY_ORPHAN_TESTS else None
+
+go_library(
+    name = "ability",
+    srcs = [
+        "oss_config_domain_service.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/app/resource/service/internal/domain/ossconfig/ability",
+    visibility = [
+        "//app/resource/service/cmd/server:__subpackages__",
+        "//app/resource/service/internal/application:__subpackages__",
+        "//app/resource/service/internal/domain:__pkg__",
+    ],
+    deps = [
+        "//app/resource/service/internal/domain/ossconfig/gateway",
+        "//app/resource/service/internal/domain/ossconfig/model",
+        "//pkg/log",
+    ],
+)
+
+go_test(
+    name = "ability_test",
+    srcs = [
+        "oss_config_domain_service_test.go",
+    ],
+    embed = [":ability"],
+    deps = [
+        "//app/resource/service/internal/domain/ossconfig/model",
+        "//pkg/log",
+    ],
+)

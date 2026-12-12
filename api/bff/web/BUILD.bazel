@@ -1,0 +1,11 @@
+# gazelle:proto_strip_import_prefix /api/bff
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "web",
+    srcs = [
+        "generate.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/api/bff/web",
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,22 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "grpc",
+    srcs = [
+        "grpc_server.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/app/resource/service/internal/server/grpc",
+    visibility = ["//app/resource/service:__subpackages__"],
+    deps = [
+        "//app/resource/service/internal/conf",
+        "//app/resource/service/internal/server/grpc/registrar",
+        "//pkg/log",
+        "//pkg/observability",
+        "//pkg/security",
+        "//pkg/validation",
+        "@com_github_go_kratos_kratos_v3//middleware/logging",
+        "@com_github_go_kratos_kratos_v3//middleware/metadata",
+        "@com_github_go_kratos_kratos_v3//middleware/recovery",
+        "@com_github_go_kratos_kratos_v3//transport/grpc",
+    ],
+)

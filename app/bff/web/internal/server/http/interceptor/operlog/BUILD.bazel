@@ -1,0 +1,18 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "operlog",
+    srcs = [
+        "operation_log_interceptor.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/app/bff/web/internal/server/http/interceptor/operlog",
+    visibility = ["//app/bff/web:__subpackages__"],
+    deps = [
+        "//api/system/service/operlog/v1:operlog",
+        "//app/bff/web/internal/client/system",
+        "//pkg/log",
+        "//pkg/security",
+        "//pkg/utils/snowflake",
+        "@org_golang_google_protobuf//types/known/timestamppb",
+    ],
+)

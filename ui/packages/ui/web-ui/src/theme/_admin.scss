@@ -1,0 +1,56 @@
+// ============================================================
+// Admin – 管理后台通用组件样式
+// ============================================================
+
+.admin-card {
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  transition: box-shadow var(--transition-base);
+
+  &:hover {
+    box-shadow: var(--shadow-card-hover);
+  }
+}
+
+.admin-input {
+  height: var(--control-height-md);
+  border-radius: var(--radius-md);
+  border-color: var(--glass-border);
+  background: var(--glass-bg-strong);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-xs);
+  transition: all var(--transition-fast);
+
+  &:focus,
+  &:focus-visible {
+    border-color: var(--color-primary);
+    box-shadow: var(--focus-ring-primary);
+    outline: none;
+  }
+}
+
+.admin-icon-button {
+  height: var(--control-height-md);
+  width: var(--control-height-md);
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  color: var(--text-muted);
+  transition: all var(--transition-fast);
+
+  &:hover {
+    border-color: var(--color-primary-light);
+    color: var(--color-primary);
+    background: rgba(64, 158, 255, 0.04);
+  }
+}
+
+.admin-page {
+  min-height: 100%;
+  background: transparent;
+  padding: var(--space-4);
+}

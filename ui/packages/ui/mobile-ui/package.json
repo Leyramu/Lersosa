@@ -1,0 +1,54 @@
+{
+  "name": "@lersosa/mobile-ui",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "lersosa": {
+    "audiences": [
+      "mobile"
+    ]
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./theme": "./src/theme/tokens.ts",
+    "./styles/variables": "./src/styles/variables.ts",
+    "./cell-text": "./src/components/CellText.tsx",
+    "./data-pager": "./src/components/DataPager.tsx",
+    "./data-table": "./src/components/DataTable.tsx",
+    "./dept-tree": "./src/components/DeptTree.tsx",
+    "./form-drawer": "./src/components/FormDrawer.tsx",
+    "./info-panel": "./src/components/InfoPanel.tsx",
+    "./page-provider": "./src/components/ResourcePageProvider.tsx",
+    "./rich-text-editor": "./src/components/RichTextEditor.tsx",
+    "./schema-form": "./src/components/SchemaForm.tsx",
+    "./search-panel": "./src/components/SearchPanel.tsx",
+    "./toolbar": "./src/components/Toolbar.tsx",
+    "./resource-table": "./src/resources/model/resourceTable.ts",
+    "./resource-interactions": "./src/resources/lib/resourceInteractions.ts",
+    "./file-download": "./src/resources/lib/fileDownload.ts"
+  },
+  "scripts": {
+    "lint": "vp lint",
+    "format": "vp fmt --check .",
+    "format:fix": "vp fmt .",
+    "test": "vp test --config ../../../vite.config.ts --project @lersosa/mobile-ui",
+    "build": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@expo/vector-icons": "catalog:",
+    "@lersosa/platform-web-runtime": "workspace:*",
+    "react": "catalog:",
+    "react-native": "catalog:",
+    "react-native-enriched-html": "catalog:",
+    "react-native-paper": "catalog:"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "react-dom": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

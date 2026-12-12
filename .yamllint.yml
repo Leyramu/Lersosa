@@ -1,0 +1,28 @@
+extends: default
+
+ignore: |
+  pkg/db/ent/
+  docker/nginx/html/assets/
+  ui/node_modules/
+  **/target/
+  **/dist/
+  **/build/
+  **/bin/
+  **/vendor/
+
+rules:
+  brackets: disable
+  comments: disable
+  document-start: disable
+  empty-lines: disable
+  indentation: disable
+  line-length:
+    max: 160
+    level: warning
+  new-line-at-end-of-file: disable
+  new-lines: disable
+  truthy:
+    allowed-values:
+      - "true"
+      - "false"
+      - "on"

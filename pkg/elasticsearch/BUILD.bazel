@@ -1,0 +1,15 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "elasticsearch",
+    srcs = [
+        "elasticsearch.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/pkg/elasticsearch",
+    visibility = ["//visibility:public"],
+    deps = [
+        "@com_github_elastic_elastic_transport_go_v8//elastictransport",
+        "@com_github_elastic_go_elasticsearch_v9//:go-elasticsearch",
+        "@io_opentelemetry_go_contrib_instrumentation_net_http_otelhttp//:otelhttp",
+    ],
+)

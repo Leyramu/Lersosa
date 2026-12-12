@@ -1,24 +1,29 @@
 //go:build wireinject
 // +build wireinject
 
-// The build tag makes sure the stub is not built in the final build.
-
 package main
 
 import (
-	"lersosa/app/resource/service/internal/adapter"
-	"lersosa/app/resource/service/internal/application"
-	"lersosa/app/resource/service/internal/conf"
-	"lersosa/app/resource/service/internal/domain"
-	"lersosa/app/resource/service/internal/infrastructure"
-	"lersosa/app/resource/service/internal/server"
+	"github.com/go-kratos/kratos/v3"
+	"github.com/goforj/wire"
 
-	"github.com/go-kratos/kratos/v2"
-	"github.com/go-kratos/kratos/v2/log"
-	"github.com/google/wire"
+	"github.com/leyramu/lersosa/app/resource/service/internal/adapter"
+	"github.com/leyramu/lersosa/app/resource/service/internal/application"
+	"github.com/leyramu/lersosa/app/resource/service/internal/conf"
+	"github.com/leyramu/lersosa/app/resource/service/internal/domain"
+	"github.com/leyramu/lersosa/app/resource/service/internal/infrastructure"
+	"github.com/leyramu/lersosa/app/resource/service/internal/server"
+	pkgLog "github.com/leyramu/lersosa/pkg/log"
 )
 
 // wireApp init kratos application.
-func wireApp(*conf.Server, *conf.Data, log.Logger) (*kratos.App, func(), error) {
-	panic(wire.Build(server.ProviderSet, adapter.ProviderSet, application.ProviderSet, domain.ProviderSet, infrastructure.ProviderSet, newApp))
+func wireApp(*conf.Bootstrap_Server, *conf.Bootstrap_Infrastructure, pkgLog.Logger) (*kratos.App, func(), error) {
+	panic(wire.Build(
+		infrastructure.ProviderSet,
+		domain.ProviderSet,
+		application.ProviderSet,
+		adapter.ProviderSet,
+		server.ProviderSet,
+		newApp,
+	))
 }

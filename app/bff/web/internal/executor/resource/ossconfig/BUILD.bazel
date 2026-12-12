@@ -1,0 +1,18 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "ossconfig",
+    srcs = [
+        "oss_config_executor.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/app/bff/web/internal/executor/resource/ossconfig",
+    visibility = ["//app/bff/web:__subpackages__"],
+    deps = [
+        "//api/bff/web/resource/ossconfig/v1/graphql/model",
+        "//api/resource/service/ossconfig/v1:ossconfig",
+        "//app/bff/web/internal/acl/resource/ossconfig/convertor",
+        "//app/bff/web/internal/client/resource",
+        "//pkg/graphql",
+        "//pkg/observability",
+    ],
+)

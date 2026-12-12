@@ -1,75 +1,58 @@
+/*
+ * Copyright (c) 2026 Leyramu Group. All rights reserved.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ * This project (Lersosa), including its source code, documentation, and any associated materials, is the intellectual property of Leyramu. No part of this software may be reproduced, distributed, or transmitted in any form or by any means, including photocopying, recording, or other electronic or mechanical methods, without the prior written permission of the copyright owner, Miraitowa_zcx, except in the case of brief quotations embodied in critical reviews and certain other noncommercial uses permitted by copyright law.
+ *
+ * For inquiries related to licensing or usage outside the scope of this notice, please contact the copyright holder at 2038322151@qq.com.
+ *
+ * The author disclaims all warranties, express or implied, including but not limited to the warranties of merchantability and fitness for a particular purpose. Under no circumstances shall the author be liable for any special, incidental, indirect, or consequential damages arising from the use of this software.
+ *
+ * By using this project, users acknowledge and agree to abide by these terms and conditions.
+ */
+
 package convertor
 
 import (
-	"lersosa/app/resource/service/internal/client/ossconfig/dto/co"
-	"lersosa/app/resource/service/internal/domain/ossconfig/model"
-	"lersosa/app/resource/service/internal/infrastructure/ossconfig/gatewayimpl/database/ent"
+	"github.com/leyramu/lersosa/app/resource/service/internal/domain/ossconfig/model"
+	"github.com/leyramu/lersosa/pkg/utils/excelutil"
 )
 
-// ToOssConfigCo 领域模型转换为客户端模型.
-func ToOssConfigCo(entity *model.Entity) *co.OssConfigCo {
-	return &co.OssConfigCo{
-		ID:           entity.ID,
-		ConfigKey:    entity.ConfigKey,
-		AccessKey:    entity.AccessKey,
-		SecretKey:    entity.SecretKey,
-		BucketName:   entity.BucketName,
-		Prefix:       entity.Prefix,
-		Endpoint:     entity.Endpoint,
-		Domain:       entity.Domain,
-		IsHTTPS:      entity.IsHTTPS,
-		Region:       entity.Region,
-		AccessPolicy: entity.AccessPolicy,
-		Status:       entity.Status,
-		Ext1:         entity.Ext1,
-		Remark:       entity.Remark,
-		Version:      entity.Version,
+//go:generate go tool github.com/leyramu/lersosa/app/resource/service/cmd/tools convertor ossconfig
+
+// ToOssConfigEFromExcel 构造OSS配置实体，不接收租户和审计归属。
+func ToOssConfigEFromExcel(values map[string]string) (*model.OssConfigE, error) {
+	data, err := excelutil.DecodeRow[model.OssConfigE](values)
+	if err != nil {
+		return nil, err
 	}
-}
-
-// ToOssConfigCos 领域模型列表转换为客户端模型列表.
-func ToOssConfigCos(entities []*model.Entity) []*co.OssConfigCo {
-	models := make([]*co.OssConfigCo, len(entities))
-	for i, entity := range entities {
-		models[i] = ToOssConfigCo(entity)
-	}
-
-	return models
-}
-
-// ToOssConfigEntity 数据模型转换为领域模型.
-func ToOssConfigEntity(do *ent.OssConfig) *model.Entity {
-	return &model.Entity{
-		ID:           do.ID,
-		TenantID:     do.TenantID,
-		ConfigKey:    do.ConfigKey,
-		AccessKey:    do.AccessKey,
-		SecretKey:    do.SecretKey,
-		BucketName:   do.BucketName,
-		Prefix:       do.Prefix,
-		Endpoint:     do.Endpoint,
-		Domain:       do.Domain,
-		IsHTTPS:      do.IsHTTPS,
-		Region:       do.Region,
-		AccessPolicy: do.AccessPolicy,
-		Status:       do.Status,
-		Ext1:         do.Ext1,
-		CreateDept:   do.CreateDept,
-		CreateBy:     do.CreateBy,
-		CreateTime:   do.CreateTime,
-		UpdateBy:     do.UpdateBy,
-		UpdateTime:   do.UpdateTime,
-		Remark:       do.Remark,
-		Version:      do.Version,
-	}
-}
-
-// ToOssConfigEntities 领域模型列表转换为数据模型列表.
-func ToOssConfigEntities(dos []*ent.OssConfig) []*model.Entity {
-	entities := make([]*model.Entity, len(dos))
-	for i, do := range dos {
-		entities[i] = ToOssConfigEntity(do)
-	}
-
-	return entities
+	return &model.OssConfigE{
+		ID:           data.ID,
+		ConfigKey:    data.ConfigKey,
+		AccessKey:    data.AccessKey,
+		SecretKey:    data.SecretKey,
+		BucketName:   data.BucketName,
+		Prefix:       data.Prefix,
+		Endpoint:     data.Endpoint,
+		Domain:       data.Domain,
+		Region:       data.Region,
+		AccessPolicy: data.AccessPolicy,
+		IsHTTPS:      data.IsHTTPS,
+		IsDefault:    data.IsDefault,
+		IsEnable:     data.IsEnable,
+		Service:      data.Service,
+		Remark:       data.Remark,
+	}, nil
 }

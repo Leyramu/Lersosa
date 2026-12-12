@@ -1,0 +1,18 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "ptrutil",
+    srcs = [
+        "ptr.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/pkg/utils/ptrutil",
+    visibility = ["//visibility:public"],
+)
+
+go_test(
+    name = "ptrutil_test",
+    srcs = [
+        "ptr_test.go",
+    ],
+    embed = [":ptrutil"],
+)

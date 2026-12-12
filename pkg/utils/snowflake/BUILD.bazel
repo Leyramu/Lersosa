@@ -1,0 +1,18 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "snowflake",
+    srcs = [
+        "snowflake.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/pkg/utils/snowflake",
+    visibility = ["//visibility:public"],
+)
+
+go_test(
+    name = "snowflake_test",
+    srcs = [
+        "snowflake_test.go",
+    ],
+    embed = [":snowflake"],
+)

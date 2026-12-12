@@ -1,0 +1,14 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "http3",
+    srcs = [
+        "server.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/pkg/http3",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//pkg/log",
+        "@com_github_quic_go_quic_go//http3",
+    ],
+)

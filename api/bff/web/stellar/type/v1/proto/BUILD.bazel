@@ -1,0 +1,12 @@
+load("@protobuf//bazel:proto_library.bzl", "proto_library")
+
+proto_library(
+    name = "proto_proto",
+    srcs = ["type.proto"],
+    strip_import_prefix = "/api/bff",
+    visibility = ["//visibility:public"],
+    deps = [
+        "@googleapis//google/api:annotations_proto",
+        "@googleapis//google/api:httpbody_proto",
+    ],
+)

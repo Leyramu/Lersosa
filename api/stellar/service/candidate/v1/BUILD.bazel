@@ -1,0 +1,26 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "candidate",
+    srcs = [
+        "candidate.pb.go",
+        "candidate_get.pb.go",
+        "candidate_grpc.pb.go",
+        "candidate_modify.pb.go",
+        "candidate_page.pb.go",
+        "candidate_remove.pb.go",
+        "candidate_save.pb.go",
+        "candidate_type.pb.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/api/stellar/service/candidate/v1",
+    visibility = ["//visibility:public"],
+    deps = [
+        "@build_buf_gen_go_bufbuild_protovalidate_protocolbuffers_go//buf/validate",
+        "@org_golang_google_grpc//:grpc",
+        "@org_golang_google_grpc//codes",
+        "@org_golang_google_grpc//status",
+        "@org_golang_google_protobuf//reflect/protoreflect",
+        "@org_golang_google_protobuf//runtime/protoimpl",
+        "@org_golang_google_protobuf//types/known/timestamppb",
+    ],
+)

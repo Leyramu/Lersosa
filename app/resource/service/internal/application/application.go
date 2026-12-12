@@ -1,17 +1,24 @@
 package application
 
 import (
-	"lersosa/app/resource/service/internal/application/file"
-	"lersosa/app/resource/service/internal/application/ossconfig"
+	"github.com/goforj/wire"
 
-	pkgOss "lersosa/pkg/oss/template"
-
-	"github.com/google/wire"
+	ossService "github.com/leyramu/lersosa/app/resource/service/internal/application/oss/service"
+	ossConfigService "github.com/leyramu/lersosa/app/resource/service/internal/application/ossconfig/service"
 )
 
-// ProviderSet 业务提供者.
+// OssProviderSet OSS 限界上下文应用层提供者。
+var OssProviderSet = wire.NewSet(
+	ossService.NewOssServiceImpl,
+)
+
+// OssConfigProviderSet OSS 配置限界上下文应用层提供者。
+var OssConfigProviderSet = wire.NewSet(
+	ossConfigService.NewOssConfigServiceImpl,
+)
+
+// ProviderSet 服务提供者。
 var ProviderSet = wire.NewSet(
-	ossconfig.NewServiceImpl,
-	file.NewServiceImpl,
-	pkgOss.NewStorageTemplate,
+	OssProviderSet,
+	OssConfigProviderSet,
 )

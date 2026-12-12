@@ -1,0 +1,376 @@
+/*!
+ * Copyright (c) 2026 Leyramu Group. All rights reserved.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ * This project (Lersosa), including its source code, documentation, and any associated materials, is the intellectual property of Leyramu. No part of this software may be reproduced, distributed, or transmitted in any form or by any means, including photocopying, recording, or other electronic or mechanical methods, without the prior written permission of the copyright owner, Miraitowa_zcx, except in the case of brief quotations embodied in critical reviews and certain other noncommercial uses permitted by copyright law.
+ *
+ * For inquiries related to licensing or usage outside the scope of this notice, please contact the copyright holder at 2038322151@qq.com.
+ *
+ * The author disclaims all warranties, express or implied, including but not limited to the warranties of merchantability and fitness for a particular purpose. Under no circumstances shall the author be liable for any special, incidental, indirect, or consequential damages arising from the use of this software.
+ *
+ * By using this project, users acknowledge and agree to abide by these terms and conditions.
+ */
+
+// ============================================================
+// DataTable Styles
+// ============================================================
+
+@use '@lersosa/web-ui/styles/variables' as *;
+
+// Extend existing system-data-table styles
+.system-data-table {
+  .ant-table {
+    border-radius: var(--radius-lg);
+    color: var(--text-secondary);
+    overflow: hidden;
+  }
+
+  .ant-table-thead > tr > th {
+    height: 48px;
+    font-weight: 600;
+    text-align: center;
+    background: var(--glass-bg-strong) !important;
+    color: var(--table-header-text-color);
+    border-bottom: 1px solid var(--glass-border);
+    font-size: 13px;
+    letter-spacing: 0;
+  }
+
+  .ant-table-tbody > tr > td {
+    height: 52px;
+    padding: 10px 14px;
+    border-color: var(--border-color-light);
+    text-align: center;
+    color: var(--text-secondary);
+    transition:
+      background-color $transition-fast,
+      color $transition-fast;
+  }
+
+  .ant-table-tbody > tr {
+    transition: background-color $transition-fast;
+
+    &:hover > td {
+      background: rgba(91, 156, 246, 0.08) !important;
+    }
+
+    &:active > td {
+      background: rgba(91, 156, 246, 0.08) !important;
+    }
+  }
+
+  .ant-table-selection-column {
+    width: 48px;
+  }
+
+  .ant-table-cell-fix-right {
+    background: var(--glass-bg-strong);
+  }
+}
+
+// Table body container
+.system-table-body {
+  position: relative;
+  padding: var(--space-4) var(--space-5) var(--space-3);
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  background: var(--glass-bg);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  transition: box-shadow $transition-base;
+
+  &:hover {
+    box-shadow: var(--shadow-card-hover);
+  }
+}
+
+.data-table__settings {
+  display: flex;
+  justify-content: flex-end;
+  z-index: 4;
+
+  .ant-btn {
+    height: 36px;
+    width: 36px;
+    border-color: #dcdfe6 !important;
+    background: rgba(245, 247, 250, 0.72) !important;
+    color: #606266 !important;
+    box-shadow: none !important;
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+
+    &:hover,
+    &:focus,
+    &.ant-popover-open {
+      border-color: #c8ccd5 !important;
+      background: rgba(237, 240, 245, 0.86) !important;
+      color: #475569 !important;
+    }
+
+    &:active {
+      border-color: #b3bac7 !important;
+      background: rgba(226, 230, 238, 0.92) !important;
+      color: #303133 !important;
+    }
+
+    &::after {
+      display: none;
+    }
+  }
+}
+
+.system-table-body > .data-table__settings {
+  margin-bottom: var(--space-3);
+  margin-left: 0;
+}
+
+// Tree expand button
+.data-table__tree-cell {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 6px;
+  vertical-align: middle;
+  transition: padding-left $transition-base;
+}
+
+.data-table__expand-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  width: 20px;
+  min-width: 20px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: all $transition-fast;
+
+  &:hover {
+    background: rgba(91, 156, 246, 0.08);
+    color: var(--color-primary);
+    transform: rotate(90deg);
+  }
+}
+
+.data-table__tree-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  width: 22px;
+  min-width: 22px;
+  padding: 0 !important;
+  color: var(--text-muted);
+  border-radius: var(--radius-sm);
+  transition:
+    color $transition-fast,
+    background $transition-fast,
+    transform $transition-fast;
+
+  &:hover {
+    color: var(--color-primary) !important;
+    background: rgba(91, 156, 246, 0.08) !important;
+    transform: scale(1.05);
+  }
+}
+
+.data-table__icon-cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  color: var(--color-primary);
+  font-size: 17px;
+  line-height: 1;
+}
+
+.data-table__menu-icon {
+  color: inherit;
+  font-size: 17px;
+}
+
+.system-tree-row {
+  transition: background-color $transition-fast;
+
+  &--clickable {
+    cursor: pointer;
+  }
+
+  &--active > td {
+    background: rgba(91, 156, 246, 0.12) !important;
+  }
+}
+
+// Operation buttons
+.data-table__operations {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+}
+
+.data-table-column-popover {
+  .ant-popover-inner {
+    padding: 0;
+    border: 1px solid var(--border-color-light);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-dropdown);
+  }
+
+  .ant-popover-arrow::before {
+    background: rgba(255, 255, 255, 0.96);
+  }
+}
+
+.data-table-column-panel {
+  min-width: 170px;
+  padding: 12px 16px 14px;
+  background: rgba(255, 255, 255, 0.96);
+
+  &__title {
+    margin-bottom: 8px;
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 500;
+    text-align: center;
+  }
+
+  .ant-checkbox-wrapper {
+    display: flex;
+    align-items: center;
+    min-width: 132px;
+    margin-inline-start: 0;
+    padding: 2px 8px;
+    color: var(--text-secondary);
+    font-size: 14px;
+    line-height: 24px;
+
+    &:hover {
+      background: rgba(91, 156, 246, 0.08);
+    }
+  }
+
+  .ant-checkbox-checked .ant-checkbox-inner {
+    background-color: #5b9cf6;
+    border-color: #5b9cf6;
+  }
+}
+
+.data-table__op-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  width: 28px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-primary);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: all $transition-fast;
+
+  &:hover {
+    background: rgba(91, 156, 246, 0.12);
+    transform: scale(1.1);
+  }
+
+  &--danger {
+    color: var(--color-danger);
+
+    &:hover {
+      background: rgba(245, 108, 108, 0.12);
+    }
+  }
+
+  &:disabled {
+    color: var(--text-muted);
+    cursor: not-allowed;
+    opacity: 0.5;
+
+    &:hover {
+      background: transparent;
+      transform: none;
+    }
+  }
+}
+
+// Status switch
+.data-table__status-switch {
+  display: inline-flex;
+  height: 22px;
+  width: 44px;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--color-primary);
+  padding: 2px;
+  vertical-align: middle;
+  transition: all $transition-base;
+  cursor: pointer;
+
+  &::after {
+    display: block;
+    height: 18px;
+    width: 18px;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    content: '';
+    transform: translateX(22px);
+    transition: transform $transition-base;
+  }
+
+  &:hover {
+    box-shadow: 0 0 12px rgba(var(--color-primary), 0.3);
+  }
+
+  &.is-off {
+    background: #c0c4cc;
+
+    &::after {
+      transform: translateX(0);
+    }
+  }
+}
+
+// 加载骨架
+.table-loading-skeleton {
+  .ant-table-tbody {
+    .ant-table-cell {
+      position: relative;
+      overflow: hidden;
+
+      &::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(90deg, transparent 25%, rgba(0, 0, 0, 0.03) 50%, transparent 75%);
+        background-size: 200% 100%;
+        animation: shimmer 1.5s infinite;
+      }
+    }
+  }
+}

@@ -1,0 +1,39 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "application",
+    srcs = [
+        "application.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/app/resource/service/internal/application",
+    visibility = ["//app/resource/service:__subpackages__"],
+    deps = [
+        "//app/resource/service/internal/application/oss/service",
+        "//app/resource/service/internal/application/ossconfig/service",
+        "@com_github_goforj_wire//:wire",
+    ],
+)
+
+go_test(
+    name = "application_test",
+    srcs = [
+        "application_test.go",
+    ],
+    embed = [":application"],
+    deps = [
+        "//app/resource/service/internal/adapter/oss/dto",
+        "//app/resource/service/internal/adapter/ossconfig/dto",
+        "//app/resource/service/internal/application/oss/command/query",
+        "//app/resource/service/internal/application/oss/service",
+        "//app/resource/service/internal/domain/oss/ability",
+        "//app/resource/service/internal/domain/oss/model",
+        "//app/resource/service/internal/infrastructure/oss/gatewayimpl/database",
+        "//app/resource/service/internal/infrastructure/oss/gatewayimpl/database/ent",
+        "//app/resource/service/internal/infrastructure/ossconfig/gatewayimpl/database",
+        "//app/resource/service/internal/infrastructure/ossconfig/gatewayimpl/database/ent",
+        "//pkg/db",
+        "//pkg/db/ent",
+        "//pkg/security",
+        "@io_entgo_ent//dialect",
+    ],
+)

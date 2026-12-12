@@ -1,0 +1,184 @@
+// ============================================================
+// Button Animations - 按钮三态动画
+// ============================================================
+
+@use '../styles/variables' as *;
+
+// 按钮基础动画
+.btn-animated {
+  position: relative;
+  overflow: hidden;
+  transition: all $transition-base;
+
+  // 悬停状态
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+
+  // 点击状态
+  &:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  // 波纹效果
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    transform: translate(-50%, -50%);
+    transition:
+      width 0.6s ease,
+      height 0.6s ease,
+      opacity 0.6s ease;
+    opacity: 0;
+  }
+
+  &:active::after {
+    width: 200%;
+    height: 200%;
+    opacity: 1;
+    transition: 0s;
+  }
+}
+
+// 主按钮动画
+.btn-primary-animated {
+  @extend .btn-animated;
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+  background-size: 200% 200%;
+
+  &:hover {
+    background-position: 100% 0;
+    box-shadow: 0 6px 20px rgba(91, 156, 246, 0.4);
+  }
+}
+
+// 成功按钮动画
+.btn-success-animated {
+  @extend .btn-animated;
+
+  &:hover {
+    box-shadow: 0 6px 20px rgba(103, 194, 58, 0.4);
+  }
+}
+
+// 危险按钮动画
+.btn-danger-animated {
+  @extend .btn-animated;
+
+  &:hover {
+    box-shadow: 0 6px 20px rgba(245, 108, 108, 0.4);
+  }
+}
+
+// 图标按钮动画
+.btn-icon-animated {
+  transition: all $transition-base;
+
+  &:hover {
+    transform: rotate(90deg);
+    background: rgba(91, 156, 246, 0.1);
+  }
+
+  &:active {
+    transform: rotate(180deg);
+  }
+}
+
+// 刷新按钮动画
+.btn-refresh-animated {
+  transition: all $transition-base;
+
+  &:hover {
+    .anticon {
+      animation: spin 1s linear infinite;
+    }
+  }
+}
+
+// 加载按钮动画
+.btn-loading-animated {
+  position: relative;
+  pointer-events: none;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    animation: shimmer 1.5s infinite;
+  }
+}
+
+// 悬停发光效果
+.btn-glow {
+  transition: all $transition-base;
+
+  &:hover {
+    box-shadow:
+      0 0 20px rgba(91, 156, 246, 0.5),
+      0 0 40px rgba(91, 156, 246, 0.3),
+      0 0 60px rgba(91, 156, 246, 0.1);
+  }
+}
+
+// 渐变边框按钮
+.btn-gradient-border {
+  position: relative;
+  background: var(--glass-bg);
+  z-index: 1;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    background: linear-gradient(135deg, var(--color-primary), var(--color-success), var(--color-warning));
+    border-radius: inherit;
+    z-index: -1;
+    opacity: 0;
+    transition: opacity $transition-base;
+  }
+
+  &:hover::before {
+    opacity: 1;
+  }
+}
+
+// 按钮组动画
+.btn-group-animated {
+  > .ant-btn {
+    transition: all $transition-base;
+
+    &:hover {
+      z-index: 1;
+      transform: translateY(-2px);
+    }
+  }
+}
+
+// 浮动操作按钮
+.fab-animated {
+  transition: all $transition-base;
+
+  &:hover {
+    transform: scale(1.1) rotate(90deg);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+  }
+
+  &:active {
+    transform: scale(0.95) rotate(180deg);
+  }
+}

@@ -1,0 +1,121 @@
+diff --git a/internal/bzlmod/go_mod.bzl b/internal/bzlmod/go_mod.bzl
+--- a/internal/bzlmod/go_mod.bzl
++++ b/internal/bzlmod/go_mod.bzl
+@@ -52,10 +52,38 @@
+     """Loads deps from a go.work file"""
+     go_work_path = module_ctx.path(go_work_label)
+     go_work_content = module_ctx.read(go_work_path)
+     go_work = parse_go_work(go_work_content, go_work_label)
+ 
++    # A Go module can live under a Bazel package without being a package itself.
++    prefix = go_work_label.package + "/" if go_work_label.package else ""
++    tags = []
++    for tag in go_work.from_file_tags:
++        label = tag.go_mod
++        if label.package == go_work_label.package:
++            tags.append(tag)
++            continue
++
++        package = go_work_label.package
++        parts = label.package[len(prefix):].split("/")
++        name = label.package[len(prefix):] + "/go.mod"
++        directory = go_work_path.dirname
++        for i, part in enumerate(parts):
++            directory = directory.get_child(part)
++            if directory.get_child("BUILD.bazel").exists or directory.get_child("BUILD").exists:
++                package = prefix + "/".join(parts[:i + 1])
++                name = "/".join(parts[i + 1:] + ["go.mod"])
++        label = Label("@@{}//{}:{}".format(label.repo_name, package, name))
++        tags.append(struct(go_mod = label, _is_dev_dependency = tag._is_dev_dependency, _from_go_work = True))
++
++    go_work = struct(
++        go = go_work.go,
++        from_file_tags = tags,
++        module_tags = go_work.module_tags,
++        replace_map = go_work.replace_map,
++        use = go_work.use,
++    )
+     return _relativize_replace_paths(go_work, go_work_path)
+ 
+ def parse_go_work(content, go_work_label):
+     # see: https://go.dev/ref/mod#go-work-file
+ 
+@@ -403,11 +431,11 @@
+         is defined by a Go Module's sum:
+             (path, version) -> (sum)
+     """
+     _check_go_mod_name(go_mod_label.name)
+ 
+-    return parse_sumfile(module_ctx, go_mod_label, "go.sum")
++    return parse_sumfile(module_ctx, go_mod_label, go_mod_label.name[:-len("go.mod")] + "go.sum")
+ 
+ def sums_from_go_work(module_ctx, go_work_label):
+     """Loads the entries from a go.work.sum file given a go work file label.
+ 
+     Args:
+@@ -484,11 +512,11 @@
+ 'go.sum merge=union' to your .gitattributes file to resolve them \
+ automatically.""")
+     return hashes
+ 
+ def _check_go_mod_name(name):
+-    if name != "go.mod":
++    if name.split("/")[-1] != "go.mod":
+         fail("go_deps.from_file requires a 'go.mod' file, not '{}'".format(name))
+ 
+ def _canonicalize_raw_version(raw_version):
+     if raw_version.startswith("v"):
+         return raw_version[1:]
+diff --git a/internal/bzlmod/go_deps.bzl b/internal/bzlmod/go_deps.bzl
+--- a/internal/bzlmod/go_deps.bzl
++++ b/internal/bzlmod/go_deps.bzl
+@@ -479,19 +479,21 @@
+                 # to allow for partial matches.
+                 for i in range(len(tool)):
+                     if tool[i] == "/":
+                         possible_tool_modules[tool[:i]] = None
+             module_name_to_go_dot_mod_label[module_path] = from_file_tag.go_mod
++            label = from_file_tag.go_mod
++            go_mod_dir = "/".join([part for part in [label.package, label.name.rpartition("/")[0]] if part])
+             if getattr(from_file_tag, "_from_go_work", False):
+                 modules_from_go_work[module_path] = True
+ 
+             # Collect the relative path of the root module's go.mod file if it lives in the main
+             # repository.
+             if module.is_root and not from_file_tag.go_mod.repo_name:
+                 go_mod = "go.mod"
+-                if from_file_tag.go_mod.package:
+-                    go_mod = from_file_tag.go_mod.package + "/" + go_mod
++                if go_mod_dir:
++                    go_mod = go_mod_dir + "/" + go_mod
+                 dep_files.append(go_mod)
+ 
+             is_dev_dependency = _is_dev_dependency(module_ctx, from_file_tag)
+             additional_module_tags += [
+                 with_replaced_or_new_fields(tag, _is_dev_dependency = is_dev_dependency)
+@@ -512,11 +514,11 @@
+                     module_name = module.name,
+                     repo_name = "@" + module.name,
+                     version = _HIGHEST_VERSION_SENTINEL,
+                     raw_version = "",
+                     is_root = True,
+-                    go_mod_dir = from_file_tag.go_mod.package,
++                    go_mod_dir = go_mod_dir,
+                 )
+             else:
+                 # Register this Go module as being provided by the specific
+                 # Bazel module. It participates in version resolution using its
+                 # registry version, which uses a relaxed variant of semver that
+@@ -530,11 +532,11 @@
+                         module_name = module.name,
+                         repo_name = "@" + from_file_tag.go_mod.repo_name,
+                         version = version,
+                         raw_version = raw_version,
+                         is_root = False,
+-                        go_mod_dir = from_file_tag.go_mod.package,
++                        go_mod_dir = go_mod_dir,
+                     )
+ 
+             # Load all sums from transitively resolved `go.sum` files that have modules.
+             if len(module_tags_from_go_mod) > 0:
+                 for entry, new_sum in sums_from_go_mod(module_ctx, from_file_tag.go_mod).items():

@@ -1,0 +1,18 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+_DATAOBJECT_SOURCES = glob(["*.go"], exclude = ["*_test.go"], allow_empty = True)
+_DATAOBJECT_TESTS = glob(["*_test.go"], allow_empty = True)
+_DATAOBJECT_BAD_NAME = [n for n in _DATAOBJECT_SOURCES if not (n.startswith("oss_config_") and n.endswith("_do.go"))]
+_DATAOBJECT_ORPHAN_TESTS = [t for t in _DATAOBJECT_TESTS if t[:-8] + ".go" not in _DATAOBJECT_SOURCES]
+fail("架构违规：dataobject 包只允许 oss_config_<可选中间名>_do.go，以下文件不符合：%s" % (_DATAOBJECT_BAD_NAME,)) if _DATAOBJECT_BAD_NAME else None
+fail("架构违规：dataobject 包必须至少包含一个以 oss_config_ 开头且以 _do.go 结尾的源文件") if not _DATAOBJECT_SOURCES else None
+fail("架构违规：以下测试文件没有同名源文件：%s" % (_DATAOBJECT_ORPHAN_TESTS,)) if _DATAOBJECT_ORPHAN_TESTS else None
+
+go_library(
+    name = "dataobject",
+    srcs = [
+        "oss_config_do.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/app/resource/service/internal/infrastructure/ossconfig/gatewayimpl/database/dataobject",
+    visibility = ["//app/resource/service:__subpackages__"],
+)

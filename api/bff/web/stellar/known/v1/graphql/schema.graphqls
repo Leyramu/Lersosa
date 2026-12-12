@@ -1,0 +1,63 @@
+scalar Time
+
+type Query {
+  stellarKnown(id: ID!): StellarKnown
+  stellarKnowns(page: Int!, pageSize: Int!, sourceCatalog: String, sourceObjectID: String, name: String, typeID: ID, period: Float, dispersionMeasure: Float, raDeg: Float, decDeg: Float, galacticLongitude: Float, galacticLatitude: Float, metadata: String, isEnable: Boolean, beginTime: Time, endTime: Time): StellarKnownPage!
+}
+
+type Mutation {
+    importKnownObjects(file: KnownImportFileInput!): Boolean!
+  saveStellarKnown(input: StellarKnownInput!): Boolean!
+  modifyStellarKnown(input: StellarKnownInput!): Boolean!
+  removeStellarKnowns(ids: [ID!]!): Boolean!
+}
+
+type StellarKnown {
+  id: ID!
+  sourceCatalog: String!
+  sourceObjectID: String!
+  name: String!
+  typeID: ID
+  period: Float
+  dispersionMeasure: Float
+  raDeg: Float!
+  decDeg: Float!
+  galacticLongitude: Float
+  galacticLatitude: Float
+  metadata: String
+    isEnable: Boolean!
+  createDept: ID
+  createBy: ID
+  createTime: Time!
+  updateBy: ID
+  updateTime: Time!
+}
+
+type StellarKnownPage {
+  rows: [StellarKnown!]!
+  total: Int!
+}
+
+input StellarKnownInput {
+  id: ID
+  sourceCatalog: String!
+  sourceObjectID: String!
+  name: String!
+  typeID: ID
+  period: Float
+  dispersionMeasure: Float
+  raDeg: Float!
+  decDeg: Float!
+  galacticLongitude: Float
+  galacticLatitude: Float
+  metadata: String
+    isEnable: Boolean!
+  createDept: ID
+  createBy: ID
+  updateBy: ID
+}
+
+input KnownImportFileInput {
+    originalName: String!
+    fileSize: String!
+}

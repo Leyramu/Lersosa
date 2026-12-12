@@ -1,0 +1,37 @@
+syntax = "proto3";
+
+package service.known.v1.proto;
+
+option go_package = "github.com/leyramu/lersosa/api/stellar/service/known/v1;v1";
+
+import "google/protobuf/timestamp.proto";
+import "buf/validate/validate.proto";
+
+// 获取已知星体请求
+message KnownGetRequest {
+  int64 known_id = 1 [
+    (buf.validate.field).int64.gte = 1000000000000000
+  ];
+}
+
+// 获取已知星体响应
+message KnownGetReply {
+  int64 known_id = 1;
+  string source_catalog = 2;
+  string source_object_id = 3;
+  string name = 4;
+  optional int64 type_id = 5;
+  optional double period = 6;
+  optional double dispersion_measure = 7;
+  double ra_deg = 8;
+  double dec_deg = 9;
+  optional double galactic_longitude = 10;
+  optional double galactic_latitude = 11;
+  optional string metadata = 12;
+  bool is_enable = 13;
+  optional int64 create_dept = 14;
+  optional int64 create_by = 15;
+  google.protobuf.Timestamp create_time = 16;
+  optional int64 update_by = 17;
+  google.protobuf.Timestamp update_time = 18;
+}

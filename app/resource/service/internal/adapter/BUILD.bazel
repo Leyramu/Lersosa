@@ -1,0 +1,25 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "adapter",
+    srcs = [
+        "adapter.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/app/resource/service/internal/adapter",
+    visibility = ["//app/resource/service:__subpackages__"],
+    deps = [
+        "//app/resource/service/internal/adapter/oss/event",
+        "//app/resource/service/internal/adapter/oss/rpc",
+        "//app/resource/service/internal/adapter/ossconfig/event",
+        "//app/resource/service/internal/adapter/ossconfig/rpc",
+        "@com_github_goforj_wire//:wire",
+    ],
+)
+
+go_test(
+    name = "adapter_test",
+    srcs = [
+        "adapter_test.go",
+    ],
+    embed = [":adapter"],
+)
