@@ -1,0 +1,20 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "entity",
+    srcs = [
+        "file_info.go",
+        "oss_info.go",
+        "type_enum.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/pkg/oss/entity",
+    visibility = ["//visibility:public"],
+)
+
+go_test(
+    name = "entity_test",
+    srcs = [
+        "type_enum_test.go",
+    ],
+    embed = [":entity"],
+)

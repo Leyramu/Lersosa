@@ -1,0 +1,15 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "factory",
+    srcs = [
+        "storage_factory.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/pkg/oss/factory",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//pkg/oss/api",
+        "//pkg/oss/entity",
+        "//pkg/oss/storage",
+    ],
+)

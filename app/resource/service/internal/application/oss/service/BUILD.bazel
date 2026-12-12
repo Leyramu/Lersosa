@@ -1,0 +1,55 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+_SERVICE_SOURCES = glob(["*.go"], exclude = ["*_test.go"], allow_empty = True)
+_SERVICE_TESTS = glob(["*_test.go"], allow_empty = True)
+_SERVICE_ORPHAN_TESTS = [t for t in _SERVICE_TESTS if t[:-8] + ".go" not in _SERVICE_SOURCES]
+fail("架构违规：service 包必须且仅包含 oss_service_impl.go，实际为 %s" % (_SERVICE_SOURCES,)) if _SERVICE_SOURCES != ["oss_service_impl.go"] else None
+fail("架构违规：以下测试文件没有同名源文件：%s" % (_SERVICE_ORPHAN_TESTS,)) if _SERVICE_ORPHAN_TESTS else None
+
+go_library(
+    name = "service",
+    srcs = [
+        "oss_service_impl.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/app/resource/service/internal/application/oss/service",
+    visibility = ["//app/resource/service:__subpackages__"],
+    deps = [
+        "//app/resource/service/internal/adapter/oss/api",
+        "//app/resource/service/internal/adapter/oss/dto",
+        "//app/resource/service/internal/adapter/oss/dto/co",
+        "//app/resource/service/internal/application/oss/command",
+        "//app/resource/service/internal/application/oss/command/query",
+        "//app/resource/service/internal/domain/oss/ability",
+        "//app/resource/service/internal/infrastructure/oss/gatewayimpl/database",
+        "//app/resource/service/internal/infrastructure/ossconfig/gatewayimpl/database",
+        "//pkg/idempotency",
+        "//pkg/log",
+        "//pkg/observability",
+        "//pkg/tx",
+    ],
+)
+
+go_test(
+    name = "service_test",
+    srcs = [
+        "oss_service_impl_test.go",
+    ],
+    deps = [
+        ":service",
+        "//api/resource/service/oss/v1:oss",
+        "//app/resource/service/internal/adapter/oss/rpc",
+        "//app/resource/service/internal/infrastructure/oss/gatewayimpl/database",
+        "//app/resource/service/internal/infrastructure/oss/gatewayimpl/database/ent",
+        "//pkg/db",
+        "//pkg/db/ent",
+        "//pkg/log",
+        "//pkg/security",
+        "@build_buf_go_protovalidate//:protovalidate",
+        "@com_github_go_kratos_kratos_v3//middleware/validate",
+        "@com_github_go_kratos_kratos_v3//transport/grpc",
+        "@com_github_lib_pq//:pq",
+        "@io_entgo_ent//dialect",
+        "@io_entgo_ent//dialect/sql",
+        "@org_golang_google_protobuf//proto",
+    ],
+)

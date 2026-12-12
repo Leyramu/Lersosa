@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package service.known.v1.proto;
+
+option go_package = "github.com/leyramu/lersosa/api/stellar/service/known/v1;v1";
+
+import "service/known/v1/proto/known_page.proto";
+import "service/known/v1/proto/known_get.proto";
+import "service/known/v1/proto/known_save.proto";
+import "service/known/v1/proto/known_import.proto";
+import "service/known/v1/proto/known_modify.proto";
+import "service/known/v1/proto/known_remove.proto";
+
+// 已知星体服务
+service Known {
+  // 分页查询已知星体列表
+  rpc PageKnown (KnownPageRequest) returns (KnownPageReply) {}
+
+  // 获取已知星体
+  rpc GetKnown (KnownGetRequest) returns (KnownGetReply) {}
+
+  // 新增已知星体
+  rpc SaveKnown (KnownSaveRequest) returns (KnownSaveReply) {}
+
+  // 导入已知星体模板文件
+  rpc ImportKnown(stream KnownImportRequest) returns (KnownImportReply) {}
+
+  // 修改已知星体
+  rpc ModifyKnown (KnownModifyRequest) returns (KnownModifyReply) {}
+
+  // 删除已知星体
+  rpc RemoveKnown (KnownRemoveRequest) returns (KnownRemoveReply) {}
+}

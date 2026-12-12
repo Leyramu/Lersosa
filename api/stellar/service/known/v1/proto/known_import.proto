@@ -1,0 +1,29 @@
+syntax = "proto3";
+
+package service.known.v1.proto;
+
+option go_package = "github.com/leyramu/lersosa/api/stellar/service/known/v1;v1";
+
+import "buf/validate/validate.proto";
+
+// 已知星体模板导入请求，与资源上传一致，首帧元数据，后续帧为文件内容。
+message KnownImportRequest {
+  message Metadata {
+    string original_name = 1 [
+      (buf.validate.field).string.min_len = 1,
+      (buf.validate.field).string.max_len = 255
+    ];
+    int64 file_size = 2 [
+      (buf.validate.field).int64.gt = 0,
+      (buf.validate.field).int64.lte = 5242880
+    ];
+  }
+  oneof payload {
+    option (buf.validate.oneof).required = true;
+    Metadata metadata = 1;
+    bytes content = 2 [(buf.validate.field).bytes.min_len = 1];
+  }
+}
+
+// 已知星体模板导入成功后返回空响应，错误通过 RPC 状态返回。
+message KnownImportReply {}

@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+package service.type.v1.proto;
+
+option go_package = "github.com/leyramu/lersosa/api/stellar/service/type/v1;v1";
+
+import "google/protobuf/timestamp.proto";
+import "buf/validate/validate.proto";
+
+// 获取星体类型请求
+message TypeGetRequest {
+  int64 type_id = 1 [
+    (buf.validate.field).int64.gte = 1000000000000000
+  ];
+}
+
+// 获取星体类型响应
+message TypeGetReply {
+  int64 type_id = 1;
+  string type_code = 2;
+  string type_name = 3;
+  optional string description = 4;
+  optional string color = 5;
+  int32 sort = 6;
+  bool is_enable = 7;
+  optional int64 create_dept = 8;
+  optional int64 create_by = 9;
+  google.protobuf.Timestamp create_time = 10;
+  optional int64 update_by = 11;
+  google.protobuf.Timestamp update_time = 12;
+}

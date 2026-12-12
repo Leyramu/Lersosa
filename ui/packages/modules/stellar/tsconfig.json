@@ -1,0 +1,9 @@
+{
+  "extends": "../../tooling/tsconfig/react-dom.json",
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": ["src"]
+}

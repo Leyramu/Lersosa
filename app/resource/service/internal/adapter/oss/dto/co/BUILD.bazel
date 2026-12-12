@@ -1,0 +1,21 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+_CO_SOURCES = glob(["*.go"], exclude = ["*_test.go"], allow_empty = True)
+_CO_TESTS = glob(["*_test.go"], allow_empty = True)
+_CO_ORPHAN_TESTS = [t for t in _CO_TESTS if t[:-8] + ".go" not in _CO_SOURCES]
+fail("架构违规：co 包必须且仅包含 oss_co.go，实际为 %s" % (_CO_SOURCES,)) if _CO_SOURCES != ["oss_co.go"] else None
+fail("架构违规：以下测试文件没有同名源文件：%s" % (_CO_ORPHAN_TESTS,)) if _CO_ORPHAN_TESTS else None
+
+go_library(
+    name = "co",
+    srcs = [
+        "oss_co.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/app/resource/service/internal/adapter/oss/dto/co",
+    visibility = ["//app/resource/service:__subpackages__"],
+    deps = [
+        "//api/resource/service/oss/v1:oss",
+        "//pkg/utils/convertor",
+        "//pkg/utils/time",
+    ],
+)

@@ -1,0 +1,72 @@
+{
+  "name": "@lersosa/module-oss",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./remote": "./src/remote.ts",
+    "./routes": "./src/routes.ts"
+  },
+  "scripts": {
+    "lint": "vp lint",
+    "format": "vp fmt --check .",
+    "format:fix": "vp fmt .",
+    "test": "vp test --config ../../../vite.config.ts --project @lersosa/module-oss",
+    "dev": "vp dev --strictPort",
+    "build": "vp run compile",
+    "preview": "vp preview --strictPort"
+  },
+  "dependencies": {
+    "@ant-design/icons": "catalog:",
+    "@lersosa/contracts-microfrontend": "workspace:*",
+    "@lersosa/platform-web-runtime": "workspace:*",
+    "antd": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "@lersosa/reference-data": "workspace:*",
+    "@lersosa/web-ui": "workspace:*",
+    "@lersosa/platform-http": "workspace:*",
+    "@graphql-typed-document-node/core": "catalog:",
+    "@lersosa/platform-microfrontend": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "sass": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:",
+    "@lersosa/tooling-workspace": "workspace:*",
+    "@lersosa/tooling-vite": "workspace:*"
+  },
+  "lersosa": {
+    "remote": {
+      "name": "oss",
+      "entry": "/remotes/oss/remote.js",
+      "domain": "oss",
+      "audiences": [
+        "web"
+      ],
+      "owner": {
+        "team": "admin-platform",
+        "codeowners": [
+          "@lersosa/admin-platform"
+        ],
+        "oncall": "admin-platform"
+      },
+      "requiredHostServices": [
+        "request",
+        "locale"
+      ],
+      "styleNamespace": "module-oss",
+      "configureExport": "configureOssRemote",
+      "manifestExport": "ossRemoteManifest",
+      "access": "session"
+    },
+    "envPrefix": "VITE_WEB_REMOTE_SYSTEM_STORAGE"
+  }
+}

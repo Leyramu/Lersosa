@@ -1,0 +1,34 @@
+{
+  "compilerOptions": {
+    "tsBuildInfoFile": "../../../tmp/tsbuildinfo/web-shell/tsconfig.test.tsbuildinfo",
+    "composite": true,
+    "ignoreDeprecations": "6.0",
+    "target": "ES2023",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "types": ["bun", "node"],
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "src/**/*.d.ts",
+    "vite.config.ts",
+    "postcss.config.ts",
+    "vite/**/*.ts",
+    "vite/**/*.d.ts",
+    "tests/**/*.ts",
+    "tests/**/*.tsx",
+    "../../deployment/shell-server/src/index.ts"
+  ]
+}

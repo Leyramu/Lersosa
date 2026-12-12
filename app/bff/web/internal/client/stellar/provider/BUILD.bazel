@@ -1,0 +1,18 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "provider",
+    srcs = [
+        "stellar_provider.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/app/bff/web/internal/client/stellar/provider",
+    visibility = ["//app/bff/web:__subpackages__"],
+    deps = [
+        "//api/stellar/service/candidate/v1:candidate",
+        "//api/stellar/service/known/v1:known",
+        "//api/stellar/service/type/v1:type",
+        "//app/bff/web/internal/conf",
+        "//pkg/grpcconn",
+        "@org_golang_google_grpc//:grpc",
+    ],
+)

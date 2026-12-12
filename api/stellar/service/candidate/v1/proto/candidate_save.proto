@@ -1,0 +1,32 @@
+syntax = "proto3";
+package service.candidate.v1.proto;
+option go_package = "github.com/leyramu/lersosa/api/stellar/service/candidate/v1;v1";
+import "buf/validate/validate.proto";
+import "service/candidate/v1/proto/candidate_type.proto";
+message CandidateSaveRequest {
+  option (buf.validate.message).cel = {
+    id: "candidate.initial_type"
+    message: "new candidate must have unknown type"
+    expression: "has(this.type) && this.type.code == 'unknown'"
+  };
+ int64 id = 1 [
+  (buf.validate.field).int64.gte = 1000000000000000
+ ];
+  int64 user_id = 2 [
+  (buf.validate.field).int64.gte = 1000000000000000
+ ];
+ int64 info_id = 3 [
+  (buf.validate.field).int64.gte = 1000000000000000
+ ];
+ int64 oss_id = 4 [
+  (buf.validate.field).int64.gte = 1000000000000000
+ ];
+ CandidateTypeReference type = 5 [
+  (buf.validate.field).required = true
+ ];
+ CandidateObservation observation = 6 [
+  (buf.validate.field).required = true
+ ];
+  double score = 7 [(buf.validate.field).double.finite = true];
+}
+message CandidateSaveReply {}

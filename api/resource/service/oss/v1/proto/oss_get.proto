@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package service.oss.v1.proto;
+
+option go_package = "github.com/leyramu/lersosa/api/resource/service/oss/v1;v1";
+
+import "buf/validate/validate.proto";
+
+// 获取文件请求
+message OssGetRequest {
+  int64 oss_id = 1 [
+    (buf.validate.field).int64.gte = 1000000000000000
+  ];
+}
+
+// 获取文件响应
+message OssGetReply {
+  int64 oss_id = 1;
+  string object_key = 2;
+  string file_name = 3;
+  string original_name = 4;
+  string file_suffix = 5;
+  string url = 6;
+  int64 file_size = 7;
+  optional string content_type = 8;
+  string service = 9;
+  bool is_enable = 10;
+}

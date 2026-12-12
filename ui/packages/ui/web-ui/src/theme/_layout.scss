@@ -1,0 +1,195 @@
+// ============================================================
+// Layout – 管理后台布局骨架 (全局)
+// app-wrapper / sidebar-container / main-container / fixed-header
+// ============================================================
+
+// ============================================================
+// CSS Custom Properties – 布局尺寸变量
+// ============================================================
+
+:root {
+  --sidebar-width: 180px;
+  --sidebar-collapse-width: 64px;
+}
+
+// ============================================================
+// App Wrapper – 最外层容器
+// ============================================================
+
+.app-wrapper {
+  --content-offset: 96px;
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  background: transparent !important;
+
+  &.mobile.openSidebar {
+    position: fixed;
+    top: 0;
+  }
+}
+
+.app-wrapper.without-tags {
+  --content-offset: 62px;
+}
+
+.app-wrapper.non-fixed-header {
+  --content-offset: 12px;
+
+  .main-container .fixed-header {
+    position: relative;
+    left: 0 !important;
+    width: 100% !important;
+  }
+}
+
+// ============================================================
+// Drawer BG – 移动端遮罩
+// ============================================================
+
+.drawer-bg {
+  position: absolute;
+  top: 0;
+  z-index: 999;
+  height: 100%;
+  width: 100%;
+  background: rgba(0, 0, 0, 0.38);
+  opacity: 1;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: opacity 0.28s;
+}
+
+// ============================================================
+// Sidebar Container – 侧边栏容器
+// ============================================================
+
+.sidebar-container {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1001;
+  width: var(--sidebar-width);
+  overflow: hidden;
+  font-size: 0;
+  transition: width 0.28s;
+
+  // 玻璃化外观
+  background: rgba(15, 25, 42, 0.42) !important;
+  backdrop-filter: var(--glass-blur-strong);
+  -webkit-backdrop-filter: var(--glass-blur-strong);
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    12px 0 36px rgba(0, 0, 0, 0.22),
+    inset -1px 0 0 rgba(255, 255, 255, 0.08);
+}
+
+// ============================================================
+// Main Container – 主内容区
+// ============================================================
+
+.main-container {
+  position: relative;
+  min-height: 100vh;
+  margin-left: var(--sidebar-width) !important;
+  background: transparent !important;
+  transition: margin-left 0.28s ease;
+}
+
+// ============================================================
+// Fixed Header – 固定头部
+// ============================================================
+
+.fixed-header {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 9;
+  left: var(--sidebar-width) !important;
+  width: calc(100% - var(--sidebar-width)) !important;
+  background: var(--glass-bg) !important;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 8px 26px rgba(0, 0, 0, 0.08),
+    inset 0 1px 0 var(--glass-bg-weak);
+  transition:
+    left 0.28s ease,
+    width 0.28s ease;
+}
+
+// ============================================================
+// State: hideSidebar – 折叠侧边栏
+// ============================================================
+
+.hideSidebar {
+  .sidebar-container {
+    width: var(--sidebar-collapse-width) !important;
+  }
+
+  .main-container {
+    margin-left: var(--sidebar-collapse-width) !important;
+  }
+
+  .fixed-header {
+    left: var(--sidebar-collapse-width) !important;
+    width: calc(100% - var(--sidebar-collapse-width)) !important;
+  }
+}
+
+// ============================================================
+// State: mobile – 移动端适配
+// ============================================================
+
+.mobile {
+  .main-container {
+    margin-left: 0 !important;
+  }
+
+  .sidebar-container {
+    transition: transform 0.28s;
+    width: var(--sidebar-width);
+  }
+
+  &.hideSidebar .sidebar-container {
+    pointer-events: none;
+    transition-duration: 0.3s;
+    transform: translate3d(calc(-1 * var(--sidebar-width)), 0, 0);
+  }
+
+  .fixed-header {
+    left: 0 !important;
+    width: 100% !important;
+  }
+}
+
+// ============================================================
+// State: withoutAnimation – 禁用过渡动画
+// ============================================================
+
+.withoutAnimation {
+  .main-container,
+  .sidebar-container {
+    transition: none;
+  }
+}
+
+// ============================================================
+// Page Containers – 业务页面通用玻璃容器
+// ============================================================
+
+.app-container,
+.page-container,
+.table-page,
+.search-page {
+  background: var(--glass-bg) !important;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 var(--glass-bg-strong);
+}

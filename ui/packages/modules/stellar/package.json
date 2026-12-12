@@ -1,0 +1,76 @@
+{
+  "name": "@lersosa/module-stellar",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./remote": "./src/remote.ts",
+    "./routes": "./src/routes.ts"
+  },
+  "scripts": {
+    "lint": "vp lint",
+    "format": "vp fmt --check .",
+    "format:fix": "vp fmt .",
+    "test": "vp test --config ../../../vite.config.ts --project @lersosa/module-stellar",
+    "dev": "vp dev --strictPort",
+    "build": "vp run compile",
+    "preview": "vp preview --strictPort"
+  },
+  "dependencies": {
+    "@ant-design/icons": "catalog:",
+    "@lersosa/contracts-microfrontend": "workspace:*",
+    "@lersosa/platform-web-runtime": "workspace:*",
+    "@lersosa/platform-http": "workspace:*",
+    "antd": "catalog:",
+    "dayjs": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "@lersosa/web-ui": "workspace:*",
+    "@lersosa/mobile-ui": "workspace:*",
+    "@lersosa/platform-mobile-runtime": "workspace:*",
+    "i18next": "catalog:",
+    "@graphql-typed-document-node/core": "catalog:",
+    "@lersosa/platform-microfrontend": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "sass": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:",
+    "@lersosa/tooling-workspace": "workspace:*",
+    "@lersosa/tooling-vite": "workspace:*"
+  },
+  "lersosa": {
+    "remote": {
+      "name": "stellar",
+      "entry": "/remotes/stellar/remote.js",
+      "domain": "stellar",
+      "audiences": [
+        "web",
+        "mobile"
+      ],
+      "owner": {
+        "team": "admin-platform",
+        "codeowners": [
+          "@lersosa/admin-platform"
+        ],
+        "oncall": "admin-platform"
+      },
+      "requiredHostServices": [
+        "request",
+        "locale"
+      ],
+      "styleNamespace": "module-stellar",
+      "configureExport": "configureStellarRemote",
+      "manifestExport": "stellarRemoteManifest",
+      "access": "session"
+    },
+    "envPrefix": "VITE_WEB_REMOTE_STELLAR"
+  }
+}

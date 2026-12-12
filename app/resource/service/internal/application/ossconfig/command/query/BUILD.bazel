@@ -1,0 +1,30 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+_QRY_SOURCES = glob(["*.go"], exclude = ["*_test.go"], allow_empty = True)
+_QRY_TESTS = glob(["*_test.go"], allow_empty = True)
+_QRY_BAD_NAME = [name for name in _QRY_SOURCES if not name.endswith("_oss_config_qry_exe.go")]
+_QRY_ORPHAN_TESTS = [t for t in _QRY_TESTS if t.replace("_test.go", ".go") not in _QRY_SOURCES and t.replace("_integration_test.go", ".go") not in _QRY_SOURCES]
+fail("架构违规：query 包只允许 <动词>_oss_config_qry_exe.go，以下文件不符合：%s" % (_QRY_BAD_NAME,)) if _QRY_BAD_NAME else None
+fail("架构违规：query 包必须至少包含一个 <动词>_<domain>_qry_exe.go 源文件") if not _QRY_SOURCES else None
+fail("架构违规：以下测试文件没有同名源文件：%s" % (_QRY_ORPHAN_TESTS,)) if _QRY_ORPHAN_TESTS else None
+
+go_library(
+    name = "query",
+    srcs = [
+        "get_default_oss_config_qry_exe.go",
+        "get_oss_config_qry_exe.go",
+        "page_oss_config_qry_exe.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/app/resource/service/internal/application/ossconfig/command/query",
+    visibility = ["//app/resource/service:__subpackages__"],
+    deps = [
+        "//app/resource/service/internal/adapter/ossconfig/dto",
+        "//app/resource/service/internal/adapter/ossconfig/dto/co",
+        "//app/resource/service/internal/infrastructure/ossconfig/convertor",
+        "//app/resource/service/internal/infrastructure/ossconfig/gatewayimpl/database",
+        "//app/resource/service/internal/infrastructure/ossconfig/gatewayimpl/database/dataobject",
+        "//pkg/log",
+        "//pkg/observability",
+        "//pkg/utils/convertor",
+    ],
+)

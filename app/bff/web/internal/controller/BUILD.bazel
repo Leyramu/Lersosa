@@ -1,0 +1,62 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "controller",
+    srcs = [
+        "controller.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/app/bff/web/internal/controller",
+    visibility = ["//app/bff/web:__subpackages__"],
+    deps = [
+        "//app/bff/web/internal/controller/web/ai",
+        "//app/bff/web/internal/controller/web/ai/chat",
+        "//app/bff/web/internal/controller/web/ai/document",
+        "//app/bff/web/internal/controller/web/ai/knowledge",
+        "//app/bff/web/internal/controller/web/gen",
+        "//app/bff/web/internal/controller/web/gen/feature",
+        "//app/bff/web/internal/controller/web/gen/generation",
+        "//app/bff/web/internal/controller/web/gen/page",
+        "//app/bff/web/internal/controller/web/gen/table",
+        "//app/bff/web/internal/controller/web/gen/target",
+        "//app/bff/web/internal/controller/web/gen/template",
+        "//app/bff/web/internal/controller/web/resource",
+        "//app/bff/web/internal/controller/web/resource/oss",
+        "//app/bff/web/internal/controller/web/resource/ossconfig",
+        "//app/bff/web/internal/controller/web/stellar",
+        "//app/bff/web/internal/controller/web/stellar/candidate",
+        "//app/bff/web/internal/controller/web/stellar/known",
+        "//app/bff/web/internal/controller/web/stellar/type",
+        "//app/bff/web/internal/controller/web/system",
+        "//app/bff/web/internal/controller/web/system/client",
+        "//app/bff/web/internal/controller/web/system/config",
+        "//app/bff/web/internal/controller/web/system/dept",
+        "//app/bff/web/internal/controller/web/system/dictdata",
+        "//app/bff/web/internal/controller/web/system/dicttype",
+        "//app/bff/web/internal/controller/web/system/logininfor",
+        "//app/bff/web/internal/controller/web/system/menu",
+        "//app/bff/web/internal/controller/web/system/notice",
+        "//app/bff/web/internal/controller/web/system/operlog",
+        "//app/bff/web/internal/controller/web/system/post",
+        "//app/bff/web/internal/controller/web/system/role",
+        "//app/bff/web/internal/controller/web/system/social",
+        "//app/bff/web/internal/controller/web/system/tenant",
+        "//app/bff/web/internal/controller/web/system/tenantpackage",
+        "//app/bff/web/internal/controller/web/system/user",
+        "@com_github_goforj_wire//:wire",
+    ],
+)
+
+go_test(
+    name = "controller_test",
+    srcs = [
+        "controller_test.go",
+    ],
+    embed = [":controller"],
+    deps = [
+        "//app/bff/web/internal/controller/web/ai",
+        "//app/bff/web/internal/controller/web/resource",
+        "//app/bff/web/internal/controller/web/stellar",
+        "//app/bff/web/internal/controller/web/system",
+        "@com_github_go_kratos_kratos_v3//transport/http",
+    ],
+)

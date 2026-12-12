@@ -1,0 +1,62 @@
+server:
+  http:
+    network: tcp
+    addr: 0.0.0.0:8001
+    timeout: 30s
+  edge:
+    issuer: "lersosa-auth"
+    verification_key_files:
+      auth-key-1: "app/auth/gateway/configs/auth-public.pem"
+
+  graphql:
+    max_query_bytes: 16384
+    max_depth: 12
+    expanded_field_limit: 0
+    complexity_limit: 0
+    page_size_limit: 500
+    query_timeout: 0s
+    mutation_timeout: 0s
+    manifest_file: ""
+    enforce_persisted_operations: false
+    pagination_costs: false
+client:
+  registry:
+    enabled: true
+    endpoints: [ 127.0.0.1:2379 ]
+    namespace: /lersosa/dev/services
+  grpc:
+    system:
+      network: tcp
+      addr:
+        - system.leyramu.top:9003
+      timeout: 30s
+    resource:
+      network: tcp
+      addr:
+        - discovery:///resource-service
+      timeout: 30s
+    stellar:
+      network: tcp
+      addr:
+        - stellar.leyramu.top:9005
+      timeout: 30s
+    ai:
+      network: tcp
+      addr:
+        - ai.leyramu.top:9006
+      timeout: 30s
+    hatchet:
+      network: tcp
+      addr: [ discovery:///hatchet-service ]
+      timeout: 30s
+    gen:
+      network: tcp
+      addr:
+        - discovery:///gen-service
+      timeout: 30s
+data:
+  redis:
+    addr: redis.leyramu.top:6379
+    password: Zcx@223852//
+    read_timeout: 0.2s
+    write_timeout: 0.2s

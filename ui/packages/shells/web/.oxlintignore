@@ -1,0 +1,1 @@
+# Package-specific ignores (root .oxlintrc.json already ignores dist/, node_modules/, *.d.ts)

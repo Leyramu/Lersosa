@@ -1,0 +1,80 @@
+syntax = "proto3";
+
+package service.type.v1.proto;
+
+option go_package = "github.com/leyramu/lersosa/api/stellar/service/type/v1;v1";
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+
+// 分页查询星体类型列表请求
+message TypePageRequest {
+  option (buf.validate.message).cel = {
+    id: "typepagerequest.time_order"
+    message: "end time must not precede begin time"
+    expression: "!has(this.begin_time) || !has(this.end_time) || this.begin_time <= this.end_time"
+  };
+
+  int32 page = 1 [
+    (buf.validate.field).int32.gte = 1
+  ];
+
+  int32 page_size = 2 [
+    (buf.validate.field).int32.gte = 1,
+    (buf.validate.field).int32.lte = 500
+  ];
+
+  optional string type_code = 3 [
+    (buf.validate.field).string.max_len = 50
+  ];
+
+  optional string type_name = 4 [
+    (buf.validate.field).string.max_len = 100
+  ];
+
+  optional string description = 5 [
+    (buf.validate.field).string.max_len = 500
+  ];
+
+  optional string color = 6 [
+    (buf.validate.field).string.max_len = 30
+  ];
+
+  optional int32 sort = 7 [
+    (buf.validate.field).int32.gte = 1
+  ];
+
+  optional bool is_enable = 8;
+
+  google.protobuf.Timestamp begin_time = 9;
+
+  google.protobuf.Timestamp end_time = 10;
+
+  // 与其他筛选条件取交集；空集合保持普通分页语义。
+  repeated int64 type_ids = 11 [
+    (buf.validate.field).repeated.max_items = 100,
+    (buf.validate.field).repeated.items.int64.gte = 1000000000000000
+  ];
+}
+
+// 分页查询星体类型列表响应
+message TypePageReply {
+  // 星体类型信息
+  message Type {
+    int64 type_id = 1;
+    string type_code = 2;
+    string type_name = 3;
+    optional string description = 4;
+    optional string color = 5;
+    int32 sort = 6;
+    bool is_enable = 7;
+    optional int64 create_dept = 8;
+    optional int64 create_by = 9;
+    google.protobuf.Timestamp create_time = 10;
+    optional int64 update_by = 11;
+    google.protobuf.Timestamp update_time = 12;
+  }
+
+  repeated Type rows = 1;
+  int32 total = 2;
+}

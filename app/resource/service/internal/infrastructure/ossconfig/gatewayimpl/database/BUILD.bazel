@@ -1,0 +1,32 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+_DATABASE_SOURCES = glob(["*.go"], exclude = ["*_test.go"], allow_empty = True)
+_DATABASE_TESTS = glob(["*_test.go"], allow_empty = True)
+_DATABASE_BAD_NAME = [n for n in _DATABASE_SOURCES if not (n.startswith("oss_config_") and n.endswith("_mapper.go"))]
+_DATABASE_ORPHAN_TESTS = [t for t in _DATABASE_TESTS if t[:-8] + ".go" not in _DATABASE_SOURCES]
+fail("架构违规：database 包只允许 oss_config_<可选中间名>_mapper.go，以下文件不符合：%s" % (_DATABASE_BAD_NAME,)) if _DATABASE_BAD_NAME else None
+fail("架构违规：database 包必须至少包含一个以 oss_config_ 开头且以 _mapper.go 结尾的源文件") if not _DATABASE_SOURCES else None
+fail("架构违规：以下测试文件没有同名源文件：%s" % (_DATABASE_ORPHAN_TESTS,)) if _DATABASE_ORPHAN_TESTS else None
+
+go_library(
+    name = "database",
+    srcs = [
+        "oss_config_mapper.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/app/resource/service/internal/infrastructure/ossconfig/gatewayimpl/database",
+    visibility = ["//app/resource/service:__subpackages__"],
+    deps = [
+        "//app/resource/service/internal/domain/oss/model",
+        "//app/resource/service/internal/infrastructure/ossconfig/convertor",
+        "//app/resource/service/internal/infrastructure/ossconfig/gatewayimpl/database/dataobject",
+        "//app/resource/service/internal/infrastructure/ossconfig/gatewayimpl/database/ent",
+        "//pkg/cache",
+        "//pkg/db/ent",
+        "//pkg/db/ent/ossconfig",
+        "//pkg/db/ent/predicate",
+        "//pkg/db/query",
+        "//pkg/log",
+        "//pkg/observability",
+        "//pkg/utils/convertor",
+    ],
+)

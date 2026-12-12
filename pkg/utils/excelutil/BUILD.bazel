@@ -1,0 +1,23 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "excelutil",
+    srcs = [
+        "excel.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/pkg/utils/excelutil",
+    visibility = ["//visibility:public"],
+    deps = [
+        "@com_github_go_viper_mapstructure_v2//:mapstructure",
+        "@com_github_xuri_excelize_v2//:excelize",
+    ],
+)
+
+go_test(
+    name = "excelutil_test",
+    srcs = [
+        "excel_test.go",
+    ],
+    embed = [":excelutil"],
+    deps = ["@com_github_xuri_excelize_v2//:excelize"],
+)

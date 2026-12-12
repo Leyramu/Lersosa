@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package service.type.v1.proto;
+
+option go_package = "github.com/leyramu/lersosa/api/stellar/service/type/v1;v1";
+
+import "service/type/v1/proto/type_page.proto";
+import "service/type/v1/proto/type_get.proto";
+import "service/type/v1/proto/type_save.proto";
+import "service/type/v1/proto/type_import.proto";
+import "service/type/v1/proto/type_modify.proto";
+import "service/type/v1/proto/type_remove.proto";
+
+// 星体类型服务
+service Type {
+  // 分页查询星体类型列表
+  rpc PageType (TypePageRequest) returns (TypePageReply) {}
+
+  // 获取星体类型
+  rpc GetType (TypeGetRequest) returns (TypeGetReply) {}
+
+  // 新增星体类型
+  rpc SaveType (TypeSaveRequest) returns (TypeSaveReply) {}
+
+  // 导入星体类型模板文件
+  rpc ImportType(stream TypeImportRequest) returns (TypeImportReply) {}
+
+  // 修改星体类型
+  rpc ModifyType (TypeModifyRequest) returns (TypeModifyReply) {}
+
+  // 删除星体类型
+  rpc RemoveType (TypeRemoveRequest) returns (TypeRemoveReply) {}
+}

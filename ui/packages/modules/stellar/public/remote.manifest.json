@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 2,
+  "contractVersion": "2",
+  "name": "stellar",
+  "packageName": "@lersosa/module-stellar",
+  "version": "1.0.0",
+  "domain": "stellar",
+  "access": "session",
+  "artifacts": [
+    {
+      "target": "web",
+      "entry": "/remotes/stellar/remote.js",
+      "views": [
+        {
+          "id": "stellar/data/index",
+          "component": "stellar/data/index"
+        },
+        {
+          "id": "stellar/data/datapage",
+          "component": "stellar/data/datapage"
+        },
+        {
+          "id": "stellar/filter/index",
+          "component": "stellar/filter/index"
+        },
+        {
+          "id": "stellar/filter/filterpage",
+          "component": "stellar/filter/filterpage"
+        },
+        {
+          "id": "stellar/screen/index",
+          "component": "stellar/screen/index"
+        },
+        {
+          "id": "stellar/screen/screenpage",
+          "component": "stellar/screen/screenpage"
+        },
+        {
+          "id": "stellar/match/index",
+          "component": "stellar/match/index"
+        },
+        {
+          "id": "stellar/match/matchpage",
+          "component": "stellar/match/matchpage"
+        },
+        {
+          "id": "stellar/verify/index",
+          "component": "stellar/verify/index"
+        },
+        {
+          "id": "stellar/verify/verifypage",
+          "component": "stellar/verify/verifypage"
+        },
+        {
+          "id": "stellar/discovery/index",
+          "component": "stellar/discovery/index"
+        },
+        {
+          "id": "stellar/discovery/discoverypage",
+          "component": "stellar/discovery/discoverypage"
+        },
+        {
+          "id": "stellar/history/index",
+          "component": "stellar/history/index"
+        },
+        {
+          "id": "stellar/history/historypage",
+          "component": "stellar/history/historypage"
+        },
+        {
+          "id": "stellar/known/index",
+          "component": "stellar/known/index"
+        },
+        {
+          "id": "stellar/known/knownpage",
+          "component": "stellar/known/knownpage"
+        },
+        {
+          "id": "stellar/type/index",
+          "component": "stellar/type/index"
+        },
+        {
+          "id": "stellar/type/typepage",
+          "component": "stellar/type/typepage"
+        }
+      ],
+      "manifestExport": "stellarRemoteManifest",
+      "configureExport": "configureStellarRemote"
+    }
+  ],
+  "capabilities": [],
+  "permissions": [],
+  "requiredHostServices": [
+    "request",
+    "locale"
+  ],
+  "shared": {
+    "react": {
+      "singleton": true,
+      "requiredVersion": "^19.2.8"
+    },
+    "react-dom": {
+      "singleton": true,
+      "requiredVersion": "^19.2.8"
+    }
+  },
+  "owner": {
+    "team": "admin-platform",
+    "codeowners": [
+      "@lersosa/admin-platform"
+    ],
+    "oncall": "admin-platform"
+  },
+  "health": {
+    "url": "/remotes/stellar/remote.manifest.json",
+    "timeoutMs": 2000
+  },
+  "deployment": {
+    "artifactDir": "remotes/stellar",
+    "publicBase": "/remotes/stellar/"
+  }
+}

@@ -1,0 +1,19 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "interceptor",
+    srcs = [
+        "interceptor.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/app/bff/web/internal/server/http/interceptor",
+    visibility = ["//app/bff/web:__subpackages__"],
+    deps = [
+        "//app/bff/web/internal/conf",
+        "//app/bff/web/internal/server/http/interceptor/edge",
+        "//app/bff/web/internal/server/http/interceptor/operlog",
+        "//app/bff/web/internal/server/http/interceptor/timeout",
+        "//pkg/redis",
+        "//pkg/security",
+        "@com_github_goforj_wire//:wire",
+    ],
+)

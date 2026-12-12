@@ -1,0 +1,72 @@
+syntax = "proto3";
+package service.candidate.v1.proto;
+option go_package = "github.com/leyramu/lersosa/api/stellar/service/candidate/v1;v1";
+import "buf/validate/validate.proto";
+import "service/candidate/v1/proto/candidate_type.proto";
+message CandidatePageRequest {
+ int32 page = 1 [
+  (buf.validate.field).int32.gte = 1
+ ];
+ int32 page_size = 2 [
+  (buf.validate.field).int32.gte = 1,
+  (buf.validate.field).int32.lte = 100
+ ];
+ oneof view {
+  option (buf.validate.oneof).required = true;
+
+  Candidates candidates = 3;
+  Discoveries discoveries = 4;
+  Histories histories = 5;
+ }
+ message Candidates {
+  optional string name = 1 [
+   (buf.validate.field).string.max_len = 100
+  ];
+  optional int64 type_id = 2 [
+   (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+   (buf.validate.field).int64.gte = 1000000000000000
+  ];
+  optional string review_status = 3 [
+   (buf.validate.field).string.max_len = 32
+  ];
+  optional string current_stage = 4 [
+   (buf.validate.field).string.max_len = 32
+  ];
+   optional double min_score = 5 [(buf.validate.field).double.finite = true];
+  bool randomize = 6;
+  bool verify_queue = 7;
+ }
+ message Discoveries {
+  optional string name = 1 [
+   (buf.validate.field).string.max_len = 200
+  ];
+  optional string discovery_status = 2 [
+   (buf.validate.field).string.max_len = 32
+  ];
+   optional int64 status_id = 3 [
+   (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+   (buf.validate.field).int64.gte = 1000000000000000
+  ];
+ }
+ message Histories {
+   optional int64 status_id = 1 [
+   (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+   (buf.validate.field).int64.gte = 1000000000000000
+  ];
+  optional string action = 2 [
+   (buf.validate.field).string.max_len = 32
+  ];
+ }
+
+  // Candidate (status) IDs across all views; intersects existing filters.
+  repeated int64 ids = 6 [
+    (buf.validate.field).repeated.max_items = 100,
+    (buf.validate.field).repeated.items.int64.gte = 1000000000000000
+  ];
+}
+message CandidatePageReply {
+ repeated CandidateData candidates = 1;
+ repeated CandidateDiscoveryData discoveries = 2;
+ repeated CandidateHistoryData histories = 3;
+ int32 total = 4;
+}

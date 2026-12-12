@@ -1,0 +1,109 @@
+// ============================================================
+// Ant Design Global Overrides – Ant Design 全局覆盖
+// ============================================================
+
+.ant-btn {
+  border-radius: var(--radius-md) !important;
+  font-weight: 500;
+  transition: all var(--transition-fast) !important;
+}
+
+.ant-input,
+.ant-select-selector,
+.ant-picker {
+  border-radius: var(--radius-md) !important;
+  transition: all var(--transition-fast) !important;
+}
+
+.ant-input:focus,
+.ant-input:focus-within,
+.ant-select-focused .ant-select-selector,
+.ant-picker-focused {
+  box-shadow: var(--focus-ring-primary) !important;
+}
+
+.ant-tag {
+  border-radius: var(--radius-sm);
+  transition: all var(--transition-fast);
+}
+
+.ant-table {
+  .ant-table-thead > tr > th {
+    background-color: var(--glass-bg-strong) !important;
+    color: var(--table-header-text-color);
+  }
+}
+
+.ant-card {
+  border-radius: var(--radius-lg) !important;
+}
+
+.ant-card__header {
+  padding: 14px 15px 7px !important;
+  min-height: 40px;
+}
+
+.ant-card__body {
+  padding: 15px 20px 20px 20px !important;
+}
+
+.ant-modal-content {
+  border-radius: var(--radius-xl) !important;
+  box-shadow: var(--shadow-dialog) !important;
+  overflow: hidden;
+}
+
+.ant-modal-header {
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0 !important;
+}
+
+.ant-drawer-content {
+  border-radius: var(--radius-xl) 0 0 var(--radius-xl) !important;
+}
+
+.ant-dropdown-menu {
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--shadow-dropdown) !important;
+  padding: 4px !important;
+}
+
+.ant-dropdown-menu-item {
+  border-radius: var(--radius-sm) !important;
+  transition: all var(--transition-fast) !important;
+}
+
+.ant-message-notice-content {
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-dropdown) !important;
+}
+
+.ant-notification-notice {
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-dropdown) !important;
+}
+
+.ant-select-dropdown {
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--shadow-dropdown) !important;
+}
+
+.ant-pagination-item {
+  border-radius: var(--radius-md) !important;
+  transition: all var(--transition-fast) !important;
+
+  &:hover {
+    border-color: var(--color-primary) !important;
+  }
+
+  &.ant-pagination-item-active {
+    border-color: var(--color-primary) !important;
+  }
+}
+
+.ant-breadcrumb-link {
+  transition: color var(--transition-fast);
+
+  &:hover {
+    color: var(--color-primary);
+  }
+}

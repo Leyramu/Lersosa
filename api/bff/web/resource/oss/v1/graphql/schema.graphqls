@@ -1,0 +1,46 @@
+scalar Time
+
+type Query {
+  oss(id: ID!): Oss
+    osses(page: Int!, pageSize: Int!, objectKey: String, fileName: String, originalName: String, fileSuffix: String, url: String, contentType: String, isEnable: Boolean, service: String): OssPage!
+}
+
+type Mutation {
+  modifyOss(input: OssModifyInput!): Boolean!
+  removeOsses(ids: [ID!]!): Boolean!
+}
+
+type Oss {
+  id: ID!
+  objectKey: String!
+  fileName: String!
+  originalName: String!
+  fileSuffix: String!
+  url: String!
+  fileSize: String!
+  contentType: String
+  service: String!
+    isEnable: Boolean!
+  createDept: ID
+  createBy: ID
+  createTime: Time
+  updateBy: ID
+  updateTime: Time
+}
+
+type OssPage {
+  rows: [Oss!]!
+  total: Int!
+}
+
+input OssModifyInput {
+  id: ID!
+  fileName: String!
+  originalName: String!
+  fileSuffix: String!
+  url: String!
+  fileSize: String!
+  contentType: String
+  service: String!
+    isEnable: Boolean
+}

@@ -1,0 +1,29 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+_SERVICE_SOURCES = glob(["*.go"], exclude = ["*_test.go"], allow_empty = True)
+_SERVICE_TESTS = glob(["*_test.go"], allow_empty = True)
+_SERVICE_ORPHAN_TESTS = [t for t in _SERVICE_TESTS if t[:-8] + ".go" not in _SERVICE_SOURCES]
+fail("架构违规：service 包必须且仅包含 oss_config_service_impl.go，实际为 %s" % (_SERVICE_SOURCES,)) if _SERVICE_SOURCES != ["oss_config_service_impl.go"] else None
+fail("架构违规：以下测试文件没有同名源文件：%s" % (_SERVICE_ORPHAN_TESTS,)) if _SERVICE_ORPHAN_TESTS else None
+
+go_library(
+    name = "service",
+    srcs = [
+        "oss_config_service_impl.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/app/resource/service/internal/application/ossconfig/service",
+    visibility = ["//app/resource/service:__subpackages__"],
+    deps = [
+        "//app/resource/service/internal/adapter/ossconfig/api",
+        "//app/resource/service/internal/adapter/ossconfig/dto",
+        "//app/resource/service/internal/adapter/ossconfig/dto/co",
+        "//app/resource/service/internal/application/ossconfig/command",
+        "//app/resource/service/internal/application/ossconfig/command/query",
+        "//app/resource/service/internal/domain/ossconfig/ability",
+        "//app/resource/service/internal/infrastructure/ossconfig/gatewayimpl/database",
+        "//pkg/idempotency",
+        "//pkg/log",
+        "//pkg/observability",
+        "//pkg/tx",
+    ],
+)

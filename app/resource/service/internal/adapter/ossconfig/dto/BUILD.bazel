@@ -1,0 +1,29 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+_DTO_SOURCES = glob(["*.go"], exclude = ["*_test.go"], allow_empty = True)
+_DTO_TESTS = glob(["*_test.go"], allow_empty = True)
+_DTO_BAD_NAME = [
+    name
+    for name in _DTO_SOURCES
+    if not (name.endswith("_oss_config_qry.go") or name.endswith("_oss_config_cmd.go"))
+]
+_DTO_ORPHAN_TESTS = [t for t in _DTO_TESTS if t[:-8] + ".go" not in _DTO_SOURCES]
+fail("架构违规：DTO 文件名须为 <动词>_oss_config_<qry|cmd>.go，以下文件不符合：%s" % (_DTO_BAD_NAME,)) if _DTO_BAD_NAME else None
+fail("架构违规：dto 包必须至少包含一个 <动词>_<domain>_<qry|cmd>.go 源文件") if not _DTO_SOURCES else None
+fail("架构违规：以下测试文件没有同名源文件：%s" % (_DTO_ORPHAN_TESTS,)) if _DTO_ORPHAN_TESTS else None
+
+go_library(
+    name = "dto",
+    srcs = [
+        "get_default_oss_config_qry.go",
+        "get_oss_config_qry.go",
+        "import_oss_config_cmd.go",
+        "modify_oss_config_cmd.go",
+        "page_oss_config_qry.go",
+        "remove_oss_config_cmd.go",
+        "save_oss_config_cmd.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/app/resource/service/internal/adapter/ossconfig/dto",
+    visibility = ["//app/resource/service:__subpackages__"],
+    deps = ["//api/resource/service/ossconfig/v1:ossconfig"],
+)

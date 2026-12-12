@@ -1,0 +1,27 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+_CONVERTOR_SOURCES = glob(["*.go"], exclude = ["*_test.go"], allow_empty = True)
+_CONVERTOR_TESTS = glob(["*_test.go"], allow_empty = True)
+_CONVERTOR_REQUIRED = ["oss_config_convertor.go", "oss_config_convertor_gen.go"]
+_CONVERTOR_MISSING = [n for n in _CONVERTOR_REQUIRED if n not in _CONVERTOR_SOURCES]
+_CONVERTOR_EXTRA = [n for n in _CONVERTOR_SOURCES if n not in _CONVERTOR_REQUIRED]
+_CONVERTOR_BAD_TESTS = [t for t in _CONVERTOR_TESTS if t != "oss_config_convertor_test.go"]
+fail("架构违规：convertor 包必须且仅包含 oss_config_convertor.go 与 oss_config_convertor_gen.go，缺少：%s，多余：%s" % (_CONVERTOR_MISSING, _CONVERTOR_EXTRA)) if _CONVERTOR_MISSING or _CONVERTOR_EXTRA else None
+fail("架构违规：convertor 包的测试文件必须命名为 oss_config_convertor_test.go，实际为 %s" % (_CONVERTOR_TESTS,)) if _CONVERTOR_BAD_TESTS else None
+
+go_library(
+    name = "convertor",
+    srcs = [
+        "oss_config_convertor.go",
+        "oss_config_convertor_gen.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/app/resource/service/internal/infrastructure/ossconfig/convertor",
+    visibility = ["//app/resource/service:__subpackages__"],
+    deps = [
+        "//app/resource/service/internal/adapter/ossconfig/dto",
+        "//app/resource/service/internal/adapter/ossconfig/dto/co",
+        "//app/resource/service/internal/domain/ossconfig/model",
+        "//app/resource/service/internal/infrastructure/ossconfig/gatewayimpl/database/dataobject",
+        "//pkg/db/ent",
+    ],
+)

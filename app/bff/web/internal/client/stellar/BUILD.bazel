@@ -1,0 +1,17 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "stellar",
+    srcs = [
+        "candidate_client.go",
+        "known_client.go",
+        "type_client.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/app/bff/web/internal/client/stellar",
+    visibility = ["//app/bff/web:__subpackages__"],
+    deps = [
+        "//api/stellar/service/candidate/v1:candidate",
+        "//api/stellar/service/known/v1:known",
+        "//api/stellar/service/type/v1:type",
+    ],
+)

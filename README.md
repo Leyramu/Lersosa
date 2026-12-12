@@ -1,191 +1,583 @@
-# 多语言混合开发框架
+# Lersosa · 多语言云原生开发框架
 
-[![Star](https://img.shields.io/badge/Star-GitHub-yellow.svg)](https://github.com/Leyramu/Lersosa)
-[![Version](https://img.shields.io/badge/Version-v5.0.0-success.svg)](https://https://github.com/Leyramu/Lersosa)
-[![License](https://img.shields.io/badge/License-Apache2-blue.svg)](https://https://github.com/Leyramu/Lersosa/blob/master/LICENSE)
-[![使用Go Lang开发维护](https://img.shields.io/badge/Go%20Lang-提供支持-blue.svg)](https://www.jetbrains.com/?from=RuoYi-Cloud-Plus)
+[![Version](https://img.shields.io/badge/Version-v5.0.0-success.svg)](https://github.com/Leyramu/Lersosa)
+[![License](https://img.shields.io/badge/License-Apache2-blue.svg)](./LICENSE)
+![Go](https://img.shields.io/badge/Go-1.27.3-00ADD8.svg)
+[![Go Kratos](https://img.shields.io/badge/Go%20Kratos-v3.0.0-blue.svg)](https://github.com/go-kratos/kratos)
+[![Bazel](https://img.shields.io/badge/Bazel-9.3.3-43A047.svg)](https://bazel.build)
+[![Buf](https://img.shields.io/badge/Buf-v2-1B7FD4.svg)](https://buf.build)
+[![React](https://img.shields.io/badge/React-19.2-61DAFB.svg)](https://react.dev)
+[![Bun](https://img.shields.io/badge/Bun-1.4.5-000000.svg)](https://bun.sh)
 <br/>
 [![DDD + CQRS + COLA + BFF + Clean Architecture](https://img.shields.io/badge/DDD%20+%20CQRS%20+%20COLA%20+%20BFF%20+%20Clean%20Architecture-Design-red.svg)]()
-<br/>
-[![Go Kratos](https://img.shields.io/badge/Go%20Kratos-2.9.2-blue.svg)]()
-![Go](https://img.shields.io/badge/Go-1.25.4-green.svg)
-[![Build Status](https://img.shields.io/badge/Build-Passing-successsvg)](https://https://github.com/Leyramu/Lersosa/actions)
 
-## 1. 概述
+> **V5 是一次整体重写。** 后端从 Java / Spring Cloud Alibaba 全量迁移到 **Go 1.27 + Kratos v3**，
+> 业务代码按 **DDD 四层 + CQRS** 重新组织，构建系统换成 **Bazel 9 + Gazelle**，
+> 契约统一由 **Buf** 管理，前端升级到 **React 19 + Bun + Vite 8**，
+> AI 与科学计算分别落在 **Python（LangChain）** 和 **Rust（Axum + Burn）** 组件中。
+> 仓库当前包含 **10 个 Go 模块、718 个 Bazel 构建包、257 个 proto 契约、2586 个 Go 源文件**。
 
-本项目是一个开源的、跨平台的开发框架，旨在简化构建复杂应用程序的过程，支持多种编程语言和库的无缝集成。它的核心理念是让你能够在同一个项目中自由地使用
-Java, Python, Go 等不同语言的优势，提供了一种高效且灵活的开发体验。
+---
 
-## 2. 框架介绍
+## 目录
 
-该框架的核心思想是使用一种或多种编程语言，通过集成各种库，实现跨平台、跨语言、跨数据库的复杂应用程序开发。
+- [1. V5 是什么](#1-v5-是什么)
+- [2. V4 → V5 迁移对照](#2-v4--v5-迁移对照)
+- [3. 架构总览](#3-架构总览)
+- [4. 服务清单](#4-服务清单)
+- [5. 技术栈](#5-技术栈)
+- [6. 基础设施](#6-基础设施)
+- [7. 目录结构](#7-目录结构)
+- [8. 快速开始](#8-快速开始)
+- [9. 工程化与架构门禁](#9-工程化与架构门禁)
+- [10. 贡献与版权](#10-贡献与版权)
 
-## 3. 框架特点
+---
 
-1. 跨平台：该框架支持多种操作系统，可以轻松实现跨平台的应用开发。
-2. 跨语言：该框架支持多种编程语言，可以轻松实现跨语言的应用开发。
-3. 跨数据库：该框架支持多种数据库，可以轻松跨数据库的应用开发。
+## 1. V5 是什么
 
-## 4. 应用场景
+Lersosa V5 是一个**多语言、云原生、领域驱动**的应用开发框架。它把一套后台管理系统（权限、租户、字典、日志、代码生成、对象存储、AI 知识库、天文数据）拆成互相独立、可单独部署的 Go 服务，再由一个 BFF 统一收敛成 **HTTP + GraphQL** 两种前端契约。
 
-1. 微服务架构 - 在微服务环境中，你可以根据每个服务的需求选择最合适的语言。
-2. 数据科学与机器学习 - 结合 Python 的数据处理能力和 Java 或 Go 的高性能计算。
-3. 前端与后端集成 - 使用 JavaScript/TypeScript 进行前端开发，Java 或 Go 处理后端逻辑。
-4. 实验性项目 - 快速尝试新语言或库，而不影响整个项目的结构。
+它解决的问题不是"如何做一个 CRUD"，而是**如何在多语言、多服务、多团队下保持架构不腐化**：
 
-## 5. 特点亮点
+- **结构可验证**：分层不是口头约定。同包内由 `BUILD.bazel` 的加载期断言拦截，跨包由 `architecture_test.go` 拦截（DTO ⇄ 执行器一一对应、可见性、命名槽位）。
+- **契约可演进**：257 个 proto 由 Buf 管理，启用 `FILE` 级 breaking change 检查；请求校验用 `protovalidate` 写在 proto 里，而不是散落在业务代码中。
+- **依赖可反转**：全线 `goforj/wire` 编译期注入，装配层只允许 `ProviderSet` 集合，不允许写适配器。
+- **语言可协作**：Go 承担服务端主干，TypeScript 承担三端界面，Python 承担 Agent，Rust 承担高计算与星表解析。
 
-1. 多语言融合：允许你在同一项目中使用多种语言，充分利用每种语言的特点。
-2. 组件化设计：可重用的组件使代码组织更加清晰，易于维护。
-3. 统一的 API：无论使用哪种语言，都能享受一致的开发体验。
-4. 跨平台支持：可在 Linux, macOS, Windows 等操作系统上运行。
+### 1.1 设计原则
 
-## 6. 运行
+| 原则 | 具体落地 |
+|---|---|
+| 业务规则下沉 | 实体、值对象、聚合根、领域服务全部在 `domain`，`application` 只做用例编排 |
+| 依赖指向抽象 | `domain/gateway` 定义仓储接口，`infrastructure` 实现；`ability` 只允许被 `application` 调用 |
+| 读写分离 | 命令走 `command/*_cmd_exe.go`，查询走 `command/query/*_qry_exe.go`，一个 DTO 只对应一个执行器 |
+| 边界防腐 | BFF 用 `acl`（防腐层）+ `executor` + `client` 隔离内部服务模型，前后端不共享 proto struct |
+| 演进优先 | proto 只增不改；Buf 的 `breaking: FILE` 在 CI 阻断不兼容变更 |
 
-1. 运行前请先安装好多语言开发框架的依赖库。
-2. Python 算法端 Demo 运行使用 Python-3.11.0 测试通过
-3. Java 后端 Demo 运行使用 Java-25.0.0 测试通过
-4. Go 后端 Demo 运行使用 Go-1.25.4 测试通过
-5. React 前端 Demo 运行使用 Vite-6.0.0 测试通过
+---
 
-## 7. 框架结构树
+## 2. V4 → V5 迁移对照
 
-``` tree
-Lersosa    多语言混合开发框架
-├─.idea    IDEA 配置文件
-├─api      API 接口定义
-├─app      应用
-├─pkg      公共模块
-├─docker    Docker 镜像
-├─third_party    第三方依赖库
-├─bin      可执行文件
-├─doc    文档
-├─.gitignore    git 忽略文件
-├─LICENSE    开源协议
-└─README.md    项目介绍
+V4 的技术栈在本仓库已**整体退役**，下表是逐项替换关系，也是理解 V5 的最佳入口。
+
+| 维度 | V4（Java 主干） | V5（Go 主干） | 迁移要点 |
+|---|---|---|---|
+| 主语言 | Java 25 + Spring Boot 3.3.5 | **Go 1.27.3** | 8 个可执行服务，单二进制部署 |
+| 架构 | COLA（Java 包结构） | **COLA + DDD + CQRS**（Go 落地 + 架构测试守护） | 分层由构建期门禁强制 |
+| 服务框架 | Spring Cloud 2023 + Spring Cloud Alibaba | **Go Kratos v3.0.0** | gRPC 为主，`kratos.App` 统一生命周期 |
+| 服务通信 | Dubbo 3.2 / OpenFeign | **gRPC 1.85 + Kratos transport** | BFF 通过 `client` 直连，内部全 gRPC |
+| 注册中心 | Nacos 2.5 | **etcd v3.7**（`discovery:///` 解析） | `kratos contrib registry/etcd` |
+| 配置中心 | Nacos Config | **文件配置 + `conf.Proto`**（`configs/config.yaml`） | 容器内挂载 `/data/conf/` |
+| API 网关 | Spring Cloud Gateway | **Higress 2.2.5**（Envoy + Gateway API） | 边缘鉴权走 auth 的 `ValidateToken` |
+| ORM | MyBatis-Plus 3.5.8 | **Ent v0.14.6 + Atlas v1.4.0** | schema 即代码，迁移可版本化 |
+| 数据库 | MySQL 9.2 | **PostgreSQL 18 + pgvector 0.8.7** | 多 schema 隔离（`system_svc`），向量检索内建 |
+| 缓存 | Redisson 3.37 | **go-redis v9.24 + ristretto v2.4** | 分布式锁 + 进程内多级缓存 |
+| 消息队列 | RocketMQ / Kafka / RabbitMQ 三套并存 | **Watermill v1.5**（AMQP v3 + SQL v4） | 单一抽象，事务性发件箱 |
+| 任务调度 | Snailjob 1.1.2 | **Hatchet v0.122**（`hatchet-lite`） | DAG、重试、分片由 Hatchet 承担 |
+| 搜索 | Elasticsearch 8 + Easy-ES | **go-elasticsearch v9.6** | 官方客户端，索引由领域侧自管 |
+| 对象存储 | MinIO + AWS SDK | **S3 协议 + RustFS 1.0.4 / Ceph RGW** | 同一 `pkg/oss` 适配任意 S3 |
+| 可观测 | SkyWalking 10 + Prometheus | **OpenTelemetry 1.48 + Tempo / Loki / Grafana** | OTLP 直采，trace/metrics/log 同源 |
+| 接口文档 | SpringDoc 2.6 / Swagger | **Buf + protovalidate + OpenAPI + GraphQL** | 契约先行，双向生成 |
+| 前端 | Vue 3.5 + Element Plus | **React 19.2 + Ant Design 6 + Bun** | Web / Mobile / Official 三端 |
+| 构建 | Maven 3.9 | **Bazel 9.3.3 + Gazelle 0.54** | 增量、远程缓存、跨语言统一 |
+| CI/CD | GitHub Actions + Docker | **Actions + Docker Compose + Kustomize/ArgoCD** | 四套环境 overlay |
+
+---
+
+## 3. 架构总览
+
+### 3.1 运行时拓扑
+
+```mermaid
+graph TB
+    subgraph Edge[边缘层]
+        HG[Higress 2.2.5<br/>Gateway API / JWT]
+        AR[Apollo Router<br/>GraphQL Federation]
+    end
+
+    subgraph BFF[接入层]
+        WEB[bff-web<br/>HTTP 8001 / gRPC 9001<br/>HTTP3 · GraphQL · SSE]
+    end
+
+    subgraph SVC[领域服务层]
+        AUTH[auth-gateway<br/>9002 JWT/JWKS]
+        SYS[system-service<br/>9003 权限/租户/字典]
+        RES[resource-service<br/>9004 OSS]
+        STL[stellar-service<br/>9005 星体数据]
+        AI[ai-service<br/>9006 知识库/RAG]
+        GEN[gen-service<br/>9207 代码生成]
+        HAT[hatchet-service<br/>工作流 Worker]
+    end
+
+    subgraph Data[数据与中间件]
+        PG[(PostgreSQL 18<br/>+ pgvector)]
+        RD[(Redis 8)]
+        ES[(Elasticsearch 9)]
+        ETCD[(etcd 3.6)]
+        MQ[(RabbitMQ 4.2)]
+        S3[(RustFS / Ceph RGW)]
+    end
+
+    subgraph Clients[三端]
+        W[web<br/>React 19 + Vite 8]
+        M[mobile<br/>React Native + Expo]
+        O[official<br/>官网]
+    end
+
+    W --> HG --> WEB
+    M --> HG --> WEB
+    O --> HG --> WEB
+    HG --> AR --> WEB
+    HG -.ValidateToken.-> AUTH
+    WEB -->|gRPC| SYS
+    WEB -->|gRPC| RES
+    WEB -->|gRPC| STL
+    WEB -->|gRPC| AI
+    WEB -->|gRPC| GEN
+    WEB -->|gRPC| HAT
+    SYS --> PG
+    SYS --> RD
+    AUTH --> RD
+    RES --> S3
+    AI --> PG
+    AI --> ES
+    STL --> PG
+    GEN --> PG
+    HAT --> PG
+    SYS --> MQ
+    AI --> MQ
+    SVC --> ETCD
 ```
 
-## 4. 技术栈
+### 3.2 四层 + BFF 分层
 
-### 参考源代码
+每个服务（`app/<domain>/<service>`）内部结构完全一致：
 
-**RuoYi Cloud**  
-`v3.6.5` | 作者：yangzongzhuan | 协议：MIT License | 仓库：https://github.com/yangzongzhuan/RuoYi-Cloud <br/>
-介绍：RuoYi-Cloud 是一个基于SpringBoot 3.x + MyBatis Plus + Vue3 + Element Plus的权限管理系统。
+```
+adapter          入站/出站适配：api（gRPC/HTTP 实现）、rpc（跨服务调用）、event（消息订阅）、dto（co/qry/cmd）
+   │  只做协议转换，不含业务判断
+   ▼
+application      用例编排：command/<动词>_<domain>_cmd_exe.go、command/query/<动词>_<domain>_qry_exe.go
+   │  一个执行器只消费一个 DTO，事务边界在此
+   ▼
+domain           实体 / 值对象 / 聚合根 / 领域服务（ability）/ 仓储接口（gateway）
+   │  零框架依赖，不 import Kratos、不 import Ent
+   ▲
+   │  实现 gateway 接口
+infrastructure   Ent 仓储、ES 检索、OSS 客户端、外部 HTTP/gRPC、事务管理器
+```
 
-**RuoYi Cloud Plus**
-`v2.2.0` | 作者：dromara | 协议：MIT License | 仓库：https://gitee.com/dromara/RuoYi-Cloud-Plus <br/>
-介绍：微服务管理系统 重写RuoYi-Cloud所有功能 整合 SpringCloudAlibaba、Dubbo3.0、Sa-Token、Mybatis-Plus、MQ、Flowable、ES、Docker
-全方位升级 定期同步。
+BFF 是另一套分层，职责是**聚合而非业务**：
 
-**COLA**
-`v5.0.0` | 作者：Alibaba | 协议：LGPL-2.1 license | 仓库：https://github.com/alibaba/COLA <br/>
-介绍：COLA架构就是为此而生，其核心职责就是定义良好的应用结构，提供最佳应用架构的最佳实践。
-通过不断探索，我们发现良好的分层结构，良好的包结构定义，可以帮助我们治理混乱不堪的业务应用系统。
+```
+controller      HTTP / GraphQL 入口（每个聚合一个 controller，配 *_controller.go）
+   ▼
+executor        BFF 侧用例执行器，一次调用编排多个后端
+   ▼
+acl             防腐层：把后端 proto struct 转成前端契约模型（convertor_gen.go 由代码生成）
+   ▼
+client          每个后端一个 gRPC 客户端，统一走 registry 解析 + OTel 拦截
+```
 
-**Go Kratos**
-`v2.9.2` | 作者：BiliBili | 协议：MIT License | 仓库：https://github.com/go-kratos/kratos <br/>
-介绍：Kratos 是由 golang 实现的面向微服务的治理框架，基于 Go 语言开发，使用 Protobuf 作为通信协议，
-提供便捷的功能，帮助你快速从零开始构建一个坚不可摧的应用， 并支持 HTTP/2、gRPC 等多种通信协议。
+### 3.3 请求链路示例（登录）
 
----
-
-### 主要组件说明（v4.0.0）
-
-| 组件名称                     | 版本/实现方案                                     | 核心作用                                                           |
-|--------------------------|---------------------------------------------|----------------------------------------------------------------|
-| **Vue**                  | 3.5.13                                      | 渐进式前端框架，用于构建用户界面                                               |
-| **Vite**                 | 6.2.2                                       | 快速、轻量、modern前端开发工具                                             |
-| **ORM**                  | MyBatis 3.5.16                              | ORM框架，用于持久化数据                                                  |
-| **Mybatis Plus**         | 3.5.8 (`mybatis-plus-spring-boot3-starter`) | MyBatis增强工具，提供通用CRUD、分页插件、代码生成器等特性                             |
-| **Swagger**              | SpringDoc 2.6.0                             | 通过`springdoc-openapi`实现API文档自动化生成与管理                           |
-| **Spring Boot**          | 3.3.5                                       | 快速构建独立运行的Spring应用，提供自动配置和嵌入式容器支持                               |
-| **Spring Cloud**         | 2023.0.3                                    | 微服务架构核心框架，集成Nacos等服务治理组件                                       |
-| **Spring Cloud Alibaba** | 2023.0.1.2                                  | Spring Cloud Alibaba是Spring Cloud Alibaba团队提供的一套Spring Cloud规范 |
-| **Dubbo**                | 3.2.14                                      | 轻量级分布式RPC框架，支持Spring Cloud集成                                   |
-| **gRPC**                 | 1.68.0                                      | 高性能RPC框架，支持Spring Cloud集成                                      |
-| **Nginx Purge**          | 3.2.0                                       | Nginx缓存清除工具，用于清除缓存                                             |
-| **Caffeine**             | 6.1.14                                      | 本地缓存框架，通过`caffeine-spring-boot-starter`集成                      |
-| **Loadbalancer**         | 4.14                                        | 负载均衡组件，用于实现服务发现和负载均衡                                           |
-| **Python FastAPI**       | 0.115.11                                    | Python Web框架，通过`nacos-sdk`集成Nacos服务发现和配置管理                     |
-| **Python Psrcat**        | 0.1.0                                       | 脉冲星源数据处理工具                                                     |          
-| **Maven**                | 3.9.9                                       | 项目构建和依赖管理工具                                                    |
-| **Git**                  | 2.49.0                                      | 版本控制工具，用于管理源代码                                                 |
-| **Docker**               | 28.0.4                                      | 容器化应用部署和运行环境                                                   |
-
----
-
-### 次要组件说明（v4.0.0）
-
-| 分类        | 组件名称            | 版本      | 功能说明                                      |
-|-----------|-----------------|---------|-------------------------------------------|
-| **前端**    | Element-Plus    | 2.9.6   | Vue组件库                                    |
-|           | Vue-Router      | 4.5.0   | 前端路由管理                                    |
-|           | Axios           | 1.8.3   | 基于Promise的HTTP库                           |
-|           | Unocss          | 0.58.4  | 快速、轻量、高性能的CSS框架                           |
-|           | Pinia           | 2.3.1   | Vue状态管理                                   |
-|           | Echarts         | 5.6.0   | 基于JavaScript的图表库，支持多种图表类型                 |
-|           | Js Cookie       | 3.0.5   | Cookie管理工具                                |
-| **工具**    | Lombok          | 1.18.36 | 通过注解自动生成getter/setter等方法                  |
-|           | EasyExcel       | 4.0.3   | 阿里云高效Excel处理工具                            |
-|           | Apache Commons  | 2.15.0  | 常用工具类库，通过`commons-lang3`集成                |
-|           | Apache Velocity | 2.3     | 模板引擎，通过`velocity-engine-core`集成           |
-|           | Fastjson        | 2.0.53  | JSON解析工具，采用 Alibaba 官方序列化                 |
-|           | AWS             | 2.28.22 | 云存储工具，支持 七牛、阿里、腾讯 等一切支持S3协议的厂家            |
-|           | Redisson        | 3.37.0  | Redis客户端 基于Netty的客户端工具                    | 
-| **安全**    | Sa-Token        | 1.39.0  | 轻量级权限认证框架，支持Spring Boot 3集成               |
-|           | Jasypt          | 3.0.5   | 密码加密解密工具，通过`jasypt-spring-boot-s.arter`集成 |
-| **租户**    | Tenant          | 3.5.8   | 多租户解决方案，实现数据隔离                            |
-| **短信**    | Sms4j           | 3.3.3   | 短信发送工具，通过`sms4j-spring-boot-starter`集成    |
-| **SQL监控** | P6spy           | 3.9.1   | SQL监控工具，采用 p6spy 可输出完整SQL与执行时间监控          |
+```
+web / mobile
+  → Higress（路由 + 限流）
+  → bff-web controller（HTTP）
+  → executor (auth)
+  → acl (auth convertor)
+  → client (auth-gateway gRPC)
+  → auth 的 adapter/api（grpc handler）
+  → application/auth/command（LoginCmdExe）
+  → domain/auth/ability（校验、签发）
+    ├─ gateway（Redis 会话 / 用户仓储）
+    └─ JWT + JWKS 签发
+  → 返回 access/refresh，边缘后续用 ValidateToken 校验
+```
 
 ---
 
-### 基础设施（v4.0.0）
+## 4. 服务清单
 
-| 分类          | 组件名称                | 版本                                | 功能说明                                              |
-|-------------|---------------------|-----------------------------------|---------------------------------------------------|
-| **服务注册中心**  | Nacos               | 2.5.0                             | 服务注册中心与配置中心，实现动态服务发现和配置管理                         |
-| **分布式事务**   | Seata               | 1.7.1                             | 分布式事务框架，通过`seata-spring-boot-starter`集成           |
-| **分布式限流熔断** | Sentinel            | 1.8.8                             | 分布式限流框架，通过`sentinel-datasource-nacos`实现动态规则管理     |
-| **分布式任务调度** | Snailjob            | 1.1.2                             | 采用 SnailJob 天生支持分布式 统一的管理中心 支持多种数据库 支持分片重试DAG任务流等 |
-| **数据库**     | MySQL               | 9.2.0                             | 关系型数据库，用于存储和检索数据                                  |
-| **分库分表功能**  | ShardingSpere Proxy | 5.5.2                             | 分库分表中间件，用于代理数据库请求，解决数据库负载均衡和容错能力                  |
-|             | Dynamic Datasource  | 4.3.1                             | 动态数据源管理，支持多租户场景                                   |
-| **高性能缓存**   | Redis               | 7.4.2                             | 内存数据库，通过`redisson-spring-boot-starter`实现分布式锁和缓存管理 |
-| **分布式搜索引擎** | Elasticsearch       | 8.16.0                            | 分布式搜索分析引擎，集成`easy-es-boot-starter`简化操作            |
-| **分布式消息队列** | RocketMQ            | 2.3.0                             | 分布式消息队列，通过`rocketmq-spring-boot-starter`集成        |
-|             | Rabbitmq            | 4.0.4-management                  |                                                   |
-|             | Kafka               | 3.5.1                             | 分布式消息队列，通过`kafka-spring-boot-starter`集成           |
-| **文件存储**    | Minio               | RELEASE.<br/>2025-03-12T18-04-18Z | 对象存储服务，通过`minio-spring-boot-starter`集成            |
-| **链路追踪**    | SkyWalking          | 10.1.0                            | 分布式系统性能监控，集成`apm-toolkit-logback`实现链路追踪           |
-| **数据可视化**   | Kibana              | 8.16.0                            | 数据分析和可视化工具                                        |
-| **告警**      | Prometheus          | 2.47.0                            | 分布式监控系统                                           |
-|             | Grafana             | 9.4.1                             | 监控数据可视化工具                                         |
-| **日志**      | Logstash            | 8.16.0                            | 日志收集和转发工具，通过`logstash-spring-boot-starter`集成      |
-| **云原生**     | Kubernetes          | 1.32.2                            | 用于管理云平台中多个主机上的容器化的应用                              |
+| 服务 | 目录 | 职责 | 默认端口 | 关键依赖 |
+|---|---|---|---|---|
+| **bff-web** | `app/bff/web` | 聚合 6 个后端，对外 HTTP + GraphQL + SSE + HTTP/3 | 8001 / 9001 | gqlgen、dataloadgen、OTel、etcd |
+| **auth-gateway** | `app/auth/gateway` | 登录、注册、验证码、JWT/JWKS、强制下线、社交绑定、`ValidateToken` | 9002 | jwt/v5、Redis、Envoy control-plane |
+| **system-service** | `app/system/service` | 用户/角色/菜单/部门/岗位/租户/租户套餐/字典/参数/通知/操作日志/登录日志 | 9003 | Ent、pgvector、Watermill、幂等 |
+| **resource-service** | `app/resource/service` | 对象存储配置与文件（S3 兼容：RustFS / Ceph / MinIO） | 9004 | AWS SDK v2 S3、Ent |
+| **stellar-service** | `app/stellar/service` | 星体数据：候选源（candidate）、已知源（known）、类型（type） | 9005 | Ent、并发编排（`x/sync`） |
+| **ai-service** | `app/ai/service` | 对话（chat）、知识库（knowledge）、文档入库（document）、RAG | 9006 | Eino、pgvector、ES、OpenAI 兼容 |
+| **gen-service** | `app/gen/service` | 代码生成：表、模板、目标、页面、特性、生成记录 | 9207 | Ent、protovalidate |
+| **hatchet-service** | `app/hatchet/service` | 工作流 Worker：事件订阅、任务重试、DAG 执行 | 9006\* | Hatchet SDK |
 
-## 5. 贡献
+> \* 端口取自各服务 `configs/config.yaml` 示例值；`hatchet-service` 示例配置与 `ai-service` 相同，实际部署必须按环境覆盖。BFF 侧 `client.grpc.<svc>.addr` 支持 `discovery:///<service-name>` 走 etcd 解析。
 
-1. 框架贡献者(后端)：[Miraitowa_zcx](https://github.com/Miraitowa-zcx)
-2. 框架贡献者(前端)：[Chenhb](https://github.com/yuyeyuyy)
-3. 算法贡献者：[DangTianqi](https://github.com/DangTianqi)
+---
 
-## 6. 版权声明
+## 5. 技术栈
 
-* This project is derived from [go-kratos](https://github.com/go-kratos/kratos).
-* Original work: Copyright (c) 2020 go-kratos, licensed under the **MIT License**.
-* Modifications and new code: Copyright 2024 Leyramu Group, licensed under the **Apache License 2.0**.
-* See the [LICENSE](./LICENSE) file for full details.
-* Copyright (c) 2024 Leyramu. All rights reserved.
-* This project (Lersosa), including its source code, documentation, and any associated materials, is
-  the intellectual property of Leyramu. No part of this software may be reproduced, distributed, or transmitted in any
-  form or by any means, including photocopying, recording, or other electronic or mechanical methods, without the prior
-  written permission of the copyright owner, Miraitowa_zcx, except in the case of brief quotations embodied in critical
-  reviews and certain other noncommercial uses permitted by copyright law.
-* For inquiries related to licensing or usage outside the scope of this notice, please contact the copyright holder at
-  2038322151@qq.com.
-* The author disclaims all warranties, express or implied, including but not limited to the warranties of
-  merchantability and fitness for a particular purpose. Under no circumstances shall the author be liable for any
-  special, incidental, indirect, or consequential damages arising from the use of this software.
-* By using this project, users acknowledge and agree to abide by these terms and conditions.
+### 5.1 语言与运行时
+
+| 组件 | 版本 | 说明 |
+|---|---|---|
+| **Go** | 1.27.3 | 8 个服务 + pkg + api，共 10 个独立模块（`go.work` 聚合） |
+| **Python** | ≥ 3.14 | AI Agent 组件（`components/python`） |
+| **Rust** | edition 2024 | 高计算组件（`components/rust`） |
+| **TypeScript** | 7.0 | 三端前端（`ui`） |
+
+### 5.2 核心框架与架构
+
+| 组件 | 版本 | 作用 |
+|---|---|---|
+| **Go Kratos** | v3.0.0 | 微服务框架：transport、middleware、registry、config、log |
+| **goforj/wire** | v1.3.1 | 编译期依赖注入（wire 的现代分支），全线装配 |
+| **protovalidate** | v1.4.1 | 请求校验写在 proto 注解里，运行时由 CEL 执行 |
+| **automaxprocs** | v1.6.0 | 容器内自动对齐 GOMAXPROCS |
+| **quic-go** | v0.66.0 | `pkg/http3` —— Kratos `transport.Server` 的 HTTP/3 实现（UDP 承载 QUIC，TCP 仅做 Alt-Svc 广播） |
+
+### 5.3 数据持久化
+
+| 组件 | 版本 | 作用 |
+|---|---|---|
+| **Ent** | v0.14.6 | 类型安全 ORM，schema 即代码 |
+| **Atlas** | v1.4.0 | schema 迁移引擎（`pkg/db/migrate.go`） |
+| **pgvector-go** | v0.4.1 | 向量列与相似度检索（含 `pgvector-go/ent` 集成） |
+| **lib/pq · pgx** | v1.12.3 / v5.13.0 | PostgreSQL 驱动 |
+| **go-redis** | v9.24.1 | 客户端，`redisotel` 直连链路追踪 |
+| **ristretto** | v2.4.2 | 进程内高命中缓存（`pkg/cache` 多级缓存） |
+| **go-elasticsearch** | v9.6.0 | ES 官方客户端（知识库检索） |
+| **AWS SDK v2** | s3 v1.117.1 | S3 协议对象存储，`transfermanager` 分片上传 |
+
+### 5.4 事件驱动与工作流
+
+| 组件 | 版本 | 作用 |
+|---|---|---|
+| **Watermill** | v1.5.3 | 消息抽象：`pkg/event` 的 `EventServer` |
+| **watermill-amqp/v3** | v3.1.0 | RabbitMQ 分发（`amqp_server.go`） |
+| **watermill-sql/v4** | v4.1.5 | **事务性发件箱**：消息与业务写入同一事务提交（`distributed.go`） |
+| **Hatchet** | SDK v0.122.1 / lite v0.114.1 | 持久化工作流：DAG、重试、超时、分片 |
+| **`pkg/tx`** | — | `AfterCommit` 回调：提交后事件分发，明确声明不提供可靠投递 |
+
+三种事件通道职责清晰：
+
+```
+local_bus   → 进程内同步分发（同请求内的领域事件）
+distributed → SQL 发件箱 + AMQP 中继（跨服务、可重放）
+hatchet     → 长事务 / 定时 / 重试型工作流（知识库入库、批量任务）
+```
+
+### 5.5 接口与契约
+
+| 组件 | 版本 | 作用 |
+|---|---|---|
+| **Buf** | v2（8 个 module） | proto 管理、lint、`FILE` 级 breaking 检查、代码生成 |
+| **protoc-gen-go / go-grpc** | v1.36.12 / v1.6.2 | Go 与 gRPC 桩 |
+| **protoc-gen-go-http** | kratos v3 分支 | HTTP 注解生成 |
+| **protoc-gen-openapiv2** | buf.gen.openapi.yaml | OpenAPI 文档 |
+| **gqlgen** | v0.17.98 | BFF Schema-first GraphQL，29 个 schema 分域 |
+| **gqlparser** | v2.5.64 | GraphQL 解析 |
+| **dataloadgen** | v0.0.10 | DataLoader，解决 N+1 |
+| **graphql-sse** | 2.6.4（前端） | 订阅/流式响应 |
+
+### 5.6 可观测性
+
+| 组件 | 版本 | 作用 |
+|---|---|---|
+| **OpenTelemetry** | v1.48.0 | trace / metric / log 统一 SDK |
+| **otlptrace / otlpmetric (gRPC)** | v1.48.0 | OTLP 直采（`pkg/observability/setup.go`） |
+| **otelgrpc / otelhttp** | v0.73.0 | gRPC 与 HTTP 自动埋点 |
+| **otelsql** | v0.44.0 | SQL 语句级追踪 |
+| **redisotel** | v9.24.1 | Redis 命令级追踪 |
+| **kratos contrib/otel** | v3 分支 | 框架层链路 |
+| **`pkg/log`** | — | 结构化日志、审计日志、请求日志，与 trace 关联 |
+
+后端采集侧：**OTel Collector → Tempo（trace）+ Loki（log）+ Prometheus（metric）+ Grafana（面板）**。部署清单见 `deploy/platform/observability`。
+
+### 5.7 安全
+
+| 组件 | 版本 | 作用 |
+|---|---|---|
+| **golang-jwt/jwt** | v5.4.0 | 令牌签发与校验 |
+| **kratos contrib/middleware/jwt** | v3 分支 | 中间件接入 |
+| **JWKS** | — | 公钥轮换（`auth_jwks.proto`、`configs/auth-public.pem`） |
+| **`pkg/security`** | 22 个源文件 | 认证、授权、数据权限（data scope）、客户端标识、边缘头透传 |
+| **`pkg/tls`** | — | mTLS 配置 |
+| **`pkg/idempotency`** | — | Redis 锁 + 结果缓存，幂等键与 TTL 可配 |
+| **Vault / Sealed-Secrets / External-Secrets** | K8s | 密钥下发，不落库 |
+| **CodeQL / GitGuardian** | CI | 代码扫描与密钥扫描（`.github/workflows/security.yml`） |
+
+### 5.8 前端（`ui`，Bun Workspace）
+
+| 分层 | 组件 | 版本 | 说明 |
+|---|---|---|---|
+| 运行时 | **Bun** | 1.4.5 | 包管理与脚本入口 |
+| 框架 | **React** | 19.2.8 | React Compiler 已启用（`babel-plugin-react-compiler`） |
+| 语言 | **TypeScript** | 7.0.2 | — |
+| 构建 | **Vite** | 8.4.0（`@voidzero-dev/vite-plus-core`） | `vite-plus` 1.9.0 统一 lint/check/build |
+| 组件库 | **Ant Design** | 6.6.1 | Web 端主 UI |
+| 样式 | **Tailwind CSS** | 4.3.3 + SCSS 1.103 + Radix UI | 原子化 + 无头组件 |
+| 数据 | **TanStack Query** | 5.108.7 | 服务端状态 |
+| 状态 | **Redux Toolkit** | 2.12.0 | 客户端状态 |
+| 契约 | **GraphQL** | 17.1.0 + codegen 6.x | 类型化 document，`graphql-sse` 流式 |
+| 微前端 | **Module Federation** | 2.9.7（`@module-federation/enhanced`） | `packages/platform/microfrontend` |
+| 移动端 | **React Native / Expo** | 0.88 / 57 | `packages/shells/mobile` |
+| 移动打包 | **Re.Pack + Rspack** | 5.5.0 / 2.3.7 | 原生 bundle |
+| 3D | **three / R3F / drei** | 0.187 / 9.7 / 10.7 | 星体可视化 |
+| 校验 | **Zod** | 4.4.3 | 运行时校验 |
+| 国际化 | **i18next** | 26.4.0 | — |
+| 测试 | **Vitest** | 5.1.2 | 与 `vite-plus` 共用配置 |
+
+工作区结构：`shells`（web / mobile / official 三种壳）+ `modules`（ai / system / gen / oss / stellar / workflow / demo）+ `platform`（authentication、http、contracts、microfrontend、runtime）+ `ui`（web-ui / mobile-ui）+ `tooling`（vite、tsconfig、native、workspace、architecture-rules）。
+
+### 5.9 多语言组件
+
+**Python · `components/python`（uv workspace，Python ≥ 3.14）**
+
+| 项 | 值 |
+|---|---|
+| 服务名 | `lersosa-agent`（`ai-agent` 入口） |
+| Web | FastAPI + uvicorn ≥ 0.35 |
+| Agent | LangChain（`lersosa-common-langchain`） |
+| 治理 | Nacos SDK（`lersosa-common-nacos`） |
+| 包组织 | `packages/common/*`（algo/config/core/domain/langchain/model/nacos/proto/utils）+ `packages/service/*`（adapter/application/client） |
+
+**Rust · `components/rust`（edition 2024，cargo workspace）**
+
+| 项 | 值 |
+|---|---|
+| 服务 | `apps/pulsar-service` |
+| Web | Axum 0.8 |
+| 计算 | Burn 0.22（autodiff + ndarray） |
+| 星表 | `presto-core` / `presto-cli` / `presto-tools` / `presto-sys`（Presto 星表解析，FFI） |
+| 领域 | `services/pulsar/{adapter,domain,application,infrastructure}` + `libraries/pulsar-model` |
+| 平台 | `platform/{config,foundation,observability,transport}` |
+
+### 5.10 工程化
+
+| 工具 | 版本 | 作用 |
+|---|---|---|
+| **Bazel** | 9.3.3 | 统一构建（`rules_go` 0.65、`gazelle` 0.54、`protobuf` 33.6、`protovalidate` 1.3） |
+| **Gazelle** | 0.54.0 | 由 `go.work` 反推 BUILD，`# gazelle:` 指令控制行为 |
+| **patches** | 5 个补丁 | 让 `sonic`、`sentry-go`、`jsonschema/v6`、`dataloadgen`、`gazelle` 在 go.work 下可构建 |
+| **golangci-lint** | `.golangci.yml`（37 KB） | 静态检查全量规则 |
+| **yamllint / stylelint** | — | YAML 与 SCSS 规范 |
+| **Renovate** | — | 依赖自动升级（`renovate.json`） |
+| **Docker** | 28.x | 多阶段构建，镜像按 `APP_RELATIVE_PATH` 参数化（`docs/docker/Dockerfile`） |
+
+---
+
+## 6. 基础设施
+
+### 6.1 本地一键环境（Docker Compose）
+
+主入口 `docker/docker-compose.yml` 通过 `include` 拆分 10 个领域文件，用 `ENV` 切换环境，双栈网络 `174.17.0.0/16` + `fd00:174:17::/64`。
+
+| 分类 | 文件 | 组件与镜像 |
+|---|---|---|
+| 数据库 | `services/database.yml` | **PostgreSQL 18** `pgvector/pgvector:0.8.7-pg18-trixie` |
+| 缓存 | `services/cache.yml` | **Redis 8** `redis:8.10.2-alpine` |
+| 注册中心 | `services/registry.yml` | **etcd 3.6** `gcr.io/etcd-development/etcd:v3.6.16` |
+| 消息 | `services/job.yml` | **RabbitMQ 4.2** `rabbitmq:4.2.9-management` |
+| 调度 | `services/scheduler.yml` | **Hatchet** `ghcr.io/hatchet-dev/hatchet/hatchet-lite:v0.114.1` |
+| 存储 | `services/storage.yml` | **RustFS** `rustfs/rustfs:1.0.4`、**Ceph RGW** `quay.io/ceph/ceph:v21.1.0` |
+| 网关 | `services/gateway.yml` | **Higress** `higress/all-in-one:2.2.5` |
+| 监控 | `services/monitoring.yml` | **Elasticsearch / Kibana 9.4.2** |
+| 后端 | `services/backend.yml` | `lersosa-bff-web`、`lersosa-service-system:5.0.0` |
+| 前端 | `services/frontend.yml` | **Nginx 1.31.1** `nginx:1.31.1-alpine` |
+
+```bash
+# 切换环境：改 docker/.env 的 ENV，再启动
+docker compose -f docker/docker-compose.yml up -d
+```
+
+### 6.2 云原生部署（Kustomize + ArgoCD）
+
+`deploy/` 采用 **base / components / overlays** 三层，环境为 `dev / test / staging / prod`：
+
+| 层 | 内容 |
+|---|---|
+| `apps/base` | 命名空间、服务、服务网格（mesh）基座 |
+| `apps/components` | canary、HPA、PDB、NetworkPolicy、ServiceMonitor、ExternalSecret 可选能力 |
+| `apps/overlays/*` | 四套环境差异（副本、资源、副本策略） |
+| `platform/istio` · `platform/higress` | 服务网格与 Gateway API（含 `auth-grpc-transcoder`、`jwt-auth` 候选配置） |
+| `platform/apollo-router` | **GraphQL Federation** 路由器（Rhai 脚本扩展） |
+| `platform/database` | YugabyteDB、PostgreSQL、Elasticsearch、MinIO、Redis |
+| `platform/observability` | Prometheus、Grafana、Loki、Tempo、OTel Collector |
+| `platform/security` | Vault、Sealed-Secrets、External-Secrets |
+| `platform/cert-manager` | 证书签发（dev / prod 两套 issuer） |
+| `gitops/` | ArgoCD App-of-Apps：root-app → projects → apps |
+
+---
+
+## 7. 目录结构
+
+```text
+Lersosa
+├─ api/                     契约：8 个 buf module，257 个 proto + GraphQL schema
+│  ├─ ai/auth/bff/gen/hatchet/resource/stellar/system
+│  └─ go.mod                （独立模块，供各服务引用生成代码）
+├─ app/                     服务（每个服务一个独立 Go 模块）
+│  ├─ ai/service            AI：chat / knowledge / document
+│  ├─ auth/gateway          认证网关：JWT / JWKS / 验证码 / 社交
+│  ├─ bff/web               BFF：controller / executor / acl / client
+│  ├─ gen/service           代码生成
+│  ├─ hatchet/service       工作流 Worker
+│  ├─ resource/service      对象存储
+│  ├─ stellar/service       星体数据
+│  └─ system/service        系统管理（15 个限界上下文）
+├─ pkg/                     公共能力（独立模块）
+│  ├─ cache db event graphql http3 idempotency observability
+│  ├─ oss redis registry security tenant tls tx validation
+│  ├─ elasticsearch grpcconn hatchet exception log codegen utils
+├─ ui/                      前端 Bun workspace（shells / modules / platform / ui / tooling）
+├─ components/
+│  ├─ python/               FastAPI + LangChain Agent（uv）
+│  └─ rust/                 Axum + Burn 星表服务（cargo）
+├─ docker/                  Compose：services/*.yml + environments/*.yml + ceph/elk
+├─ deploy/                  Kustomize base/overlays + platform + gitops
+├─ docs/                    sql / config / deploy / reports / docker
+├─ patches/                 第三方模块补丁（go.work 兼容）
+├─ bin/                     本地构建产物
+├─ go.work                  10 个模块聚合
+├─ MODULE.bazel             Bazel 依赖（bzlmod）
+├─ BUILD.bazel              Gazelle 根配置与 proto 解析规则
+├─ buf.gen*.yaml            契约代码生成（go / grpc / http / openapi）
+└─ .bazelrc .golangci.yml renovate.json
+```
+
+---
+
+## 8. 快速开始
+
+### 8.1 前置依赖
+
+| 工具 | 版本 | 用途 |
+|---|---|---|
+| Go | 1.27.3 | 服务端 |
+| Bazelisk | 读 `.bazelversion` = 9.3.3 | 统一构建 |
+| Buf CLI | v2 | proto 生成与校验 |
+| Bun | 1.4.5 | 前端 |
+| uv | 最新 | Python 组件 |
+| Rust | stable（edition 2024） | Rust 组件 |
+| Docker | Compose v2 | 中间件 |
+
+### 8.2 启动基础设施
+
+```bash
+# 修改 docker/.env 里的 ENV（dev / test / staging / prod）
+docker compose -f docker/docker-compose.yml up -d postgres redis etcd rabbitmq
+```
+
+### 8.3 生成代码
+
+```bash
+# 契约（proto → Go / gRPC / HTTP / OpenAPI）
+buf generate
+
+# 内部 conf proto（各服务）
+cd app/system/service && make proto
+
+# 依赖注入（goforj/wire，各服务 cmd/server）
+cd app/system/service/cmd/server && wire
+
+# 前端 GraphQL 类型
+bun install && bun run web:graphql
+```
+
+> 根目录 `Makefile` 的 `make api / wire / proto` 会遍历 `app/*/*` 逐个执行模块级目标；`app_makefile` 中仍保留部分 Kratos v2 时代的历史目标，以 `buf generate` 为权威路径。
+
+### 8.4 构建与运行
+
+```bash
+# Bazel（推荐，全仓）
+bazel build //app/...
+
+# 或原生 Go（单模块调试）
+cd app/system/service && go run ./cmd/server -conf ../../configs
+
+# 测试
+go test github.com/leyramu/lersosa/app/...   # 通过导入路径跨模块执行
+bazel test //app/...
+```
+
+> 仓库根**没有** `go.mod`，只有 `go.work`。在根目录执行 `go test ./app/...` 会报 `directory prefix app does not contain modules`，跨模块测试请用导入路径或 Bazel。
+
+### 8.5 前端
+
+```bash
+cd ui
+bun install
+bun run web:dev          # Web 开发服务器
+bun run mobile:dev       # 移动端
+bun run official:dev     # 官网
+bun run web:build        # 生产构建
+```
+
+---
+
+## 9. 工程化与架构门禁
+
+V5 最大的工程投入不是功能，而是**让架构违规在构建期失败**。
+
+### 9.1 同包门禁（Bazel）
+
+`glob()` 只能看到本包、不接受 `..`，因此 BUILD 只校验**同包**约束，加载期用 `fail()` 直接中断：
+
+| 槽位 | 规则 |
+|---|---|
+| `adapter/<domain>/api` | 恰好 1 个 `<domain_snake>_service_i.go` |
+| `adapter/<domain>/event` | 恰好 1 个 `<domain_snake>_event_subscriber.go` |
+| `adapter/<domain>/rpc` | `<domain_snake>_adapter_v<N>.go`，至少 1 个，版本号必须为纯数字且唯一 |
+| `adapter/<domain>/dto` | `<动词>_<domain_snake>_<cmd\|qry>.go`，至少 1 个 |
+| `adapter/<domain>/dto/co` | 恰好 1 个 `<domain_snake>_co.go` |
+| `application/<domain>/command` | `<动词>_<domain_snake>_cmd_exe.go` |
+| `application/<domain>/command/query` | `<动词>_<domain_snake>_qry_exe.go` |
+
+> 命名规范：**领域目录连写**（`ossconfig`、`tenantpackage`、`logininfor`），**文件名下划线分词**（`oss_config_service_i.go`）。两者不一致是既定约定。
+
+### 9.2 跨包门禁（架构测试）
+
+跨包规则无法在 BUILD 中表达，统一放在各模块 `architecture_test.go`（共 8 个，测试名全仓唯一）：
+
+- **`Test<Mod>DTOObjectsMapToSingleExecutors`**：`dto/<X>_<cmd|qry>.go` ⇄ `command[/query]/<X>_<cmd|qry>_exe.go` **双向一一对应**；每个 `Execute / ExecuteVoid / ExecuteStream` 必须收且仅收一个对应 DTO，同一 DTO 不允许被两个执行器消费。
+- **分层可见性**：`domain/**/ability` 只对 `cmd/server` 与 `internal/application` 开；`domain/**/gateway` 只对 `internal/domain/<d>/ability` 与 `internal/infrastructure/<d>` 开。
+- **装配层约束**：装配文件（`infrastructure.go`、`application.go`、`interceptor.go`、`client.go`、`provider.go`）只允许 `wire.NewSet / FieldsOf / Struct / Bind` 和对实现包**已存在**构造函数的引用，不得就地写 `func NewXxx` 适配器。
+
+Bazel visibility 是**分析期**校验：`bazel query` 不检查，必须 `bazel build --nobuild //app/...` 才能验证。
+
+---
+
+## 10. 贡献与版权
+
+### 10.1 贡献者
+
+| 角色 | 成员 |
+|---|---|
+| 框架贡献者 | [Miraitowa_zcx](https://github.com/Miraitowa-zcx) |
+
+### 10.2 参考与致谢
+
+| 项目 | 版本 | 协议 | 说明 |
+|---|---|---|---|
+| [go-kratos](https://github.com/go-kratos/kratos) | v3.0.0 | MIT | 微服务框架与工程骨架 |
+| [RuoYi-Cloud](https://github.com/yangzongzhuan/RuoYi-Cloud) | v3.6.5 | MIT | 系统管理功能蓝本 |
+| [RuoYi-Cloud-Plus](https://gitee.com/dromara/RuoYi-Cloud-Plus) | v2.2.0 | MIT | 多租户与增强功能参考 |
+| [COLA](https://github.com/alibaba/COLA) | v5.0.0 | LGPL-2.1 | 分层与包结构方法论 |
+| [Hatchet](https://github.com/hatchet-dev/hatchet) | v0.122.1 | MIT | 持久化工作流 |
+| [Eino](https://github.com/cloudwego/eino) | v0.9.23 | Apache-2.0 | LLM 应用编排 |
+| [Watermill](https://github.com/ThreeDotsLabs/watermill) | v1.5.3 | MIT | 消息抽象与发件箱 |
+| [Ent](https://entgo.io) | v0.14.6 | Apache-2.0 | ORM |
+
+### 10.3 版权声明
+
+- This project is derived from [go-kratos](https://github.com/go-kratos/kratos).
+- Original work: Copyright (c) 2020 go-kratos, licensed under the **MIT License**.
+- Modifications and new code: Copyright 2024-2026 Leyramu Group, licensed under the **Apache License 2.0**.
+- See the [LICENSE](./LICENSE) file for full details.
+- Copyright (c) 2024 Leyramu. All rights reserved.
+- This project (Lersosa), including its source code, documentation, and any associated materials, is the intellectual property of Leyramu. No part of this software may be reproduced, distributed, or transmitted in any form or by any means, including photocopying, recording, or other electronic or mechanical methods, without the prior written permission of the copyright owner, Miraitowa_zcx, except in the case of brief quotations embodied in critical reviews and certain other noncommercial uses permitted by copyright law.
+- For inquiries related to licensing or usage outside the scope of this notice, please contact the copyright holder at leyramu@miraitowa.eu.org.
+- The author disclaims all warranties, express or implied, including but not limited to the warranties of merchantability and fitness for a particular purpose. Under no circumstances shall the author be liable for any special, incidental, indirect, or consequential damages arising from the use of this software.
+- By using this project, users acknowledge and agree to abide by these terms and conditions.

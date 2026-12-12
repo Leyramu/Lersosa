@@ -1,0 +1,8 @@
+load("@protobuf//bazel:proto_library.bzl", "proto_library")
+
+proto_library(
+    name = "api_proto",
+    srcs = ["conf.proto"],
+    visibility = ["//app/resource/service:__subpackages__"],
+    deps = ["@protobuf//:duration_proto"],
+)

@@ -1,0 +1,316 @@
+/*!
+ * Copyright (c) 2026 Leyramu Group. All rights reserved.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ * This project (Lersosa), including its source code, documentation, and any associated materials, is the intellectual property of Leyramu. No part of this software may be reproduced, distributed, or transmitted in any form or by any means, including photocopying, recording, or other electronic or mechanical methods, without the prior written permission of the copyright owner, Miraitowa_zcx, except in the case of brief quotations embodied in critical reviews and certain other noncommercial uses permitted by copyright law.
+ *
+ * For inquiries related to licensing or usage outside the scope of this notice, please contact the copyright holder at 2038322151@qq.com.
+ *
+ * The author disclaims all warranties, express or implied, including but not limited to the warranties of merchantability and fitness for a particular purpose. Under no circumstances shall the author be liable for any special, incidental, indirect, or consequential damages arising from the use of this software.
+ *
+ * By using this project, users acknowledge and agree to abide by these terms and conditions.
+ */
+
+// ============================================================
+// Toolbar Styles
+// ============================================================
+
+// Extend existing system-toolbar styles
+.system-toolbar {
+  height: var(--toolbar-height);
+  border-bottom: 1px solid var(--border-color-light);
+  padding: 0 var(--space-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: transparent;
+  flex-shrink: 0;
+
+  .ant-btn {
+    height: 36px;
+    border-radius: 8px;
+    font-weight: 500;
+  }
+
+  .ant-btn[disabled],
+  .ant-btn:disabled {
+    opacity: 1;
+  }
+
+  .system-toolbar-create {
+    border-color: #9bc5ff;
+    background: #ecf5ff;
+    color: #5b9cf6;
+
+    &:hover {
+      border-color: #5b9cf6;
+      background: #5b9cf6;
+      color: #fff;
+    }
+
+    &:active {
+      border-color: #3f83df;
+      background: #3f83df;
+      color: #fff;
+    }
+  }
+
+  .system-toolbar-edit {
+    border-color: #d8ecca;
+    background: #f0f9eb;
+    color: #67c23a;
+
+    &:not(:disabled):hover {
+      border-color: #67c23a;
+      background: #67c23a;
+      color: #fff;
+    }
+
+    &:not(:disabled):active {
+      border-color: #529b2e;
+      background: #529b2e;
+      color: #fff;
+    }
+  }
+
+  .system-toolbar-remove {
+    border-color: #f4caca;
+    background: #fef0f0;
+    color: #f56c6c;
+
+    &:not(:disabled):hover {
+      border-color: #f56c6c;
+      background: #f56c6c;
+      color: #fff;
+    }
+
+    &:not(:disabled):active {
+      border-color: #dd6161;
+      background: #dd6161;
+      color: #fff;
+    }
+  }
+
+  .system-toolbar-extra,
+  .system-toolbar-more {
+    border-color: #dcdfe6;
+    background: #f7f8fa;
+    color: #606266;
+
+    &:not(:disabled):hover {
+      border-color: #606266;
+      background: #606266;
+      color: #fff;
+    }
+
+    &:not(:disabled):active {
+      border-color: #475569;
+      background: #475569;
+      color: #fff;
+    }
+  }
+
+  .system-toolbar-extra--danger {
+    border-color: #f4caca;
+    background: #fef0f0;
+    color: #f56c6c;
+
+    &:not(:disabled):hover {
+      border-color: #f56c6c;
+      background: #f56c6c;
+      color: #fff;
+    }
+
+    &:not(:disabled):active {
+      border-color: #dd6161;
+      background: #dd6161;
+      color: #fff;
+    }
+  }
+
+  .ant-btn.system-toolbar-edit:disabled,
+  .ant-btn.system-toolbar-edit.ant-btn-disabled {
+    border-color: #d8ecca !important;
+    background: #f0f9eb !important;
+    color: #a8d78f !important;
+    cursor: not-allowed;
+  }
+
+  .ant-btn.system-toolbar-extra:disabled,
+  .ant-btn.system-toolbar-extra.ant-btn-disabled,
+  .ant-btn.system-toolbar-more:disabled,
+  .ant-btn.system-toolbar-more.ant-btn-disabled {
+    border-color: #dcdfe6 !important;
+    background: #f7f8fa !important;
+    color: #b3bac7 !important;
+    cursor: not-allowed;
+  }
+
+  .ant-btn.system-toolbar-remove:disabled,
+  .ant-btn.system-toolbar-remove.ant-btn-disabled,
+  .ant-btn.system-toolbar-extra--danger:disabled,
+  .ant-btn.system-toolbar-extra--danger.ant-btn-disabled {
+    border-color: #f4caca !important;
+    background: #fef0f0 !important;
+    color: #e9a0a0 !important;
+    cursor: not-allowed;
+  }
+}
+
+// Additional toolbar enhancements
+.toolbar {
+  &__left {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  &__right {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  // Primary action button (e.g., Create)
+  &__create-btn {
+    border-radius: var(--radius-md);
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    transition: all var(--transition-fast);
+
+    &:hover {
+      background: var(--color-primary-light);
+      border-color: var(--color-primary-light);
+      transform: translateY(-1px);
+      box-shadow: 0 2px 8px rgba(91, 156, 246, 0.25);
+    }
+
+    &:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+  }
+
+  // Standard action buttons
+  &__action-btn {
+    border-radius: var(--radius-md);
+    border-color: var(--border-color);
+    color: var(--text-secondary);
+    transition: all var(--transition-fast);
+
+    &:hover {
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+    }
+
+    &:disabled {
+      color: var(--text-muted);
+      border-color: var(--border-color);
+      cursor: not-allowed;
+      opacity: 0.6;
+
+      &:hover {
+        color: var(--text-muted);
+        border-color: var(--border-color);
+      }
+    }
+
+    &--danger {
+      color: var(--color-danger);
+      border-color: var(--color-danger);
+
+      &:hover {
+        background: rgba(245, 108, 108, 0.05);
+        border-color: var(--color-danger);
+        color: var(--color-danger);
+      }
+
+      &:disabled {
+        color: var(--text-muted);
+        border-color: var(--border-color);
+        background: transparent;
+
+        &:hover {
+          color: var(--text-muted);
+          border-color: var(--border-color);
+        }
+      }
+    }
+  }
+
+  // Icon buttons (circle)
+  &__icon-btn {
+    width: var(--control-height-md);
+    height: var(--control-height-md);
+    border-radius: 999px;
+    border: 1px solid var(--border-color);
+    background: var(--glass-bg);
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition-fast);
+
+    &:hover {
+      border-color: var(--color-primary-light);
+      color: var(--color-primary);
+      background: rgba(91, 156, 246, 0.04);
+    }
+
+    &--active {
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+      background: rgba(91, 156, 246, 0.06);
+    }
+  }
+
+  // Expand/collapse button
+  &__expand-btn {
+    border-radius: var(--radius-md);
+    border-color: var(--border-color);
+    color: var(--text-secondary);
+    transition: all var(--transition-fast);
+
+    &:hover {
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+    }
+  }
+
+  // Cache refresh button
+  &__cache-btn {
+    border-radius: var(--radius-md);
+    border-color: var(--color-danger);
+    color: var(--color-danger);
+    transition: all var(--transition-fast);
+
+    &:hover {
+      background: rgba(245, 108, 108, 0.05);
+    }
+  }
+
+  // Export button
+  &__export-btn {
+    border-radius: var(--radius-md);
+    border-color: var(--border-color);
+    color: var(--text-secondary);
+    transition: all var(--transition-fast);
+
+    &:hover {
+      border-color: var(--color-success);
+      color: var(--color-success);
+    }
+  }
+}

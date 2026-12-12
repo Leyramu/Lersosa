@@ -10,12 +10,10 @@ type OssInfo struct {
 	Prefix                 string `json:"prefix"`
 	Endpoint               string `json:"endpoint"`
 	Domain                 string `json:"domain"`
-	IsHTTPS                string `json:"is_https"`
+	IsHTTPS                bool   `json:"is_https"`
 	Region                 string `json:"region"`
 	AccessPolicy           string `json:"access_policy"`
 	Status                 string `json:"status"`
-	Ext1                   string `json:"ext1"`
 	Remark                 string `json:"remark"`
-	Version                int32  `json:"version"`
 	PathStyleAccessEnabled *bool  `json:"pathStyleAccessEnabled,omitempty"`
 }

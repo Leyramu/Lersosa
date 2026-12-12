@@ -1,0 +1,24 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "query",
+    srcs = [
+        "cond.go",
+        "page_query.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/pkg/db/query",
+    visibility = ["//visibility:public"],
+    deps = ["@io_entgo_ent//dialect/sql"],
+)
+
+go_test(
+    name = "query_test",
+    srcs = [
+        "page_query_test.go",
+    ],
+    embed = [":query"],
+    deps = [
+        "@io_entgo_ent//dialect",
+        "@io_entgo_ent//dialect/sql",
+    ],
+)

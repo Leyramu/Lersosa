@@ -1,0 +1,69 @@
+// ============================================================
+// Variables - 变量定义
+// ============================================================
+
+// 动画变量
+$transition-fast: 0.15s ease;
+$transition-base: 0.28s;
+$transition-slow: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+$transition-bounce: 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+
+// 动画持续时间
+$duration-instant: 100ms;
+$duration-fast: 200ms;
+$duration-normal: 300ms;
+$duration-slow: 500ms;
+$duration-slower: 800ms;
+
+// 颜色变量
+$color-primary: var(--color-primary);
+$color-primary-light: var(--color-primary-light);
+$color-primary-dark: var(--color-primary-dark);
+$color-success: var(--color-success);
+$color-warning: var(--color-warning);
+$color-danger: var(--color-danger);
+$color-info: var(--color-info);
+
+// 间距变量
+$space-1: 4px;
+$space-2: 8px;
+$space-3: 12px;
+$space-4: 16px;
+$space-5: 20px;
+$space-6: 24px;
+
+// 圆角变量
+$radius-sm: 4px;
+$radius-md: 8px;
+$radius-lg: 12px;
+$radius-xl: 16px;
+
+// 控件尺寸
+$control-height-md: 36px;
+$control-height-lg: 40px;
+$toolbar-height: 50px;
+
+// 阴影变量
+$shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+$shadow-sm:
+  0 1px 3px rgba(0, 0, 0, 0.06),
+  0 1px 2px rgba(0, 0, 0, 0.04);
+$shadow-card: 0 2px 12px rgba(0, 0, 0, 0.06);
+$shadow-card-hover: 0 4px 20px rgba(0, 0, 0, 0.1);
+$focus-ring-primary: 0 0 0 3px color-mix(in srgb, var(--color-primary) 12%, transparent);
+
+// 玻璃质感变量
+$glass-bg-weak: rgba(255, 255, 255, 0.16);
+$glass-bg: rgba(255, 255, 255, 0.28);
+$glass-bg-strong: rgba(255, 255, 255, 0.42);
+$glass-bg-modal: rgba(255, 255, 255, 0.72);
+$glass-border: rgba(255, 255, 255, 0.28);
+$glass-shadow: 0 14px 38px rgba(15, 23, 42, 0.1);
+$glass-blur: blur(12px) saturate(135%);
+$glass-blur-strong: blur(16px) saturate(145%);
+
+// 布局变量
+$base-sidebar-width: 200px;
+$collapsed-sidebar-width: 54px;
+$navbar-height: 50px;
+$tags-view-height: 34px;

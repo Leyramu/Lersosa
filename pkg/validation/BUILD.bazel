@@ -1,0 +1,21 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "validation",
+    srcs = [
+        "request.go",
+        "stream.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/pkg/validation",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//pkg/utils/time",
+        "@build_buf_go_protovalidate//:protovalidate",
+        "@com_github_go_kratos_kratos_v3//middleware",
+        "@com_github_go_kratos_kratos_v3//middleware/validate",
+        "@org_golang_google_grpc//:grpc",
+        "@org_golang_google_grpc//codes",
+        "@org_golang_google_grpc//status",
+        "@org_golang_google_protobuf//proto",
+    ],
+)

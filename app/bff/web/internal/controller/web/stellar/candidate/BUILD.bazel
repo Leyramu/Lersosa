@@ -1,0 +1,50 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "candidate",
+    srcs = [
+        "candidate_controller.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/app/bff/web/internal/controller/web/stellar/candidate",
+    visibility = ["//app/bff/web:__subpackages__"],
+    deps = [
+        "//api/bff/web/stellar/candidate/v1:candidate",
+        "//api/bff/web/stellar/candidate/v1/graphql/graph",
+        "//api/bff/web/stellar/candidate/v1/graphql/model",
+        "//api/resource/service/oss/v1:oss",
+        "//api/stellar/service/candidate/v1:candidate",
+        "//app/bff/web/internal/acl/stellar/candidate/convertor",
+        "//app/bff/web/internal/executor/stellar/candidate",
+        "//pkg/graphql",
+        "//pkg/security",
+        "@com_github_99designs_gqlgen//graphql/executor",
+        "@org_golang_google_genproto_googleapis_api//httpbody",
+        "@org_golang_google_protobuf//encoding/protojson",
+        "@org_golang_google_protobuf//reflect/protoreflect",
+    ],
+)
+
+go_test(
+    name = "candidate_test",
+    srcs = [
+        "candidate_controller_test.go",
+    ],
+    embed = [":candidate"],
+    deps = [
+        "//api/bff/web/stellar/candidate/v1:candidate",
+        "//api/resource/service/oss/v1:oss",
+        "//api/stellar/service/candidate/v1:candidate",
+        "//api/stellar/service/known/v1:known",
+        "//api/stellar/service/type/v1:type",
+        "//app/bff/web/internal/client/resource",
+        "//app/bff/web/internal/client/stellar",
+        "//app/bff/web/internal/executor/stellar/candidate",
+        "//pkg/security",
+        "@com_github_go_kratos_kratos_v3//transport/grpc",
+        "@com_github_go_kratos_kratos_v3//transport/http",
+        "@org_golang_google_genproto_googleapis_api//httpbody",
+        "@org_golang_google_grpc//:grpc",
+        "@org_golang_google_grpc//metadata",
+        "@org_golang_google_grpc//test/bufconn",
+    ],
+)

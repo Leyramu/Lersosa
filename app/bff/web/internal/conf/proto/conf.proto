@@ -1,0 +1,70 @@
+syntax = "proto3";
+
+package kratos.api;
+
+option go_package = "bff/web/internal/conf;conf";
+
+import "google/protobuf/duration.proto";
+
+message Bootstrap {
+  message Server {
+    message HTTP {
+      string network = 1;
+      string addr = 2;
+      google.protobuf.Duration timeout = 3;
+    }
+
+    message Edge {
+      string issuer = 1;
+      map<string, string> verification_key_files = 2;
+    }
+
+    message GraphQL {
+      int32 max_query_bytes = 1;
+      int32 max_depth = 2;
+      int32 expanded_field_limit = 3;
+      int32 complexity_limit = 4;
+      int32 page_size_limit = 5;
+      google.protobuf.Duration query_timeout = 6;
+      google.protobuf.Duration mutation_timeout = 7;
+      string manifest_file = 8;
+      bool enforce_persisted_operations = 9;
+      bool pagination_costs = 10;
+    }
+
+    HTTP http = 1;
+    Edge edge = 2;
+    GraphQL graphql = 3;
+  }
+
+  message Client {
+    message Registry {
+      bool enabled = 1;
+      repeated string endpoints = 2;
+      string namespace = 3;
+    }
+    message GRPC {
+      string network = 1;
+      repeated string addr = 2;
+      google.protobuf.Duration timeout = 3;
+    }
+
+    map<string, GRPC> grpc = 1;
+    Registry registry = 2;
+  }
+
+  message Data {
+    message Redis {
+      string addr = 1;
+      string password = 2;
+      google.protobuf.Duration read_timeout = 3;
+      google.protobuf.Duration write_timeout = 4;
+    }
+
+    Redis redis = 1;
+  }
+
+  Server server = 1;
+  Client client = 2;
+  Data data = 3;
+}

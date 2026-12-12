@@ -1,0 +1,438 @@
+// ============================================================
+// Global Styles – 全局样式入口
+// ============================================================
+
+@use '../styles/variables';
+@use 'animations';
+@use 'buttons';
+@use 'transitions';
+@use 'loading';
+@use 'backgrounds';
+@use 'lines';
+@use 'scrollbar';
+@use 'admin';
+@use 'layout';
+@use 'system';
+@use 'utilities';
+@use 'ant-overrides';
+
+// ============================================================
+// Design Tokens – CSS 变量
+// ============================================================
+
+:root {
+  --theme-dark: 0;
+  --settings-title-color: rgba(0, 0, 0, 0.85);
+  --settings-label-color: #515a6e;
+  --text-placeholder: #c0c4cc;
+  --antd-bg-container: rgba(255, 255, 255, 0.72);
+  --antd-bg-elevated: rgba(255, 255, 255, 0.9);
+  --antd-border: rgba(217, 217, 217, 1);
+  --antd-shadow: 0 12px 36px rgba(15, 23, 42, 0.12);
+  --antd-row-hover: color-mix(in srgb, var(--color-primary) 10%, transparent);
+  --antd-card-border: rgba(255, 255, 255, 0.36);
+  --antd-menu-text: rgba(216, 228, 242, 0.82);
+  --antd-menu-highlight: #ffffff;
+  --antd-menu-hover: rgba(255, 255, 255, 0.08);
+  --antd-menu-selected: color-mix(in srgb, var(--color-primary) 42%, transparent);
+  --antd-breadcrumb-separator: rgba(96, 98, 102, 0.55);
+  --antd-drawer-bg: rgba(255, 255, 255, 0.92);
+  --antd-dropdown-bg: rgba(255, 255, 255, 0.94);
+
+  // --- Layout ---
+  --base-sidebar-width: 200px;
+  --collapsed-sidebar-width: 54px;
+  --fixed-header-bg: #ffffff;
+
+  // --- Menu ---
+  --menu-bg: #1f2d3d;
+  --menu-color: #bfcbd9;
+  --menu-active-text: #f4f4f5;
+  --menu-hover: #263445;
+  --sub-menu-bg: #1f2d3d;
+  --sub-menu-active-text: #f4f4f5;
+  --sub-menu-hover: #001528;
+  --sub-menu-title-hover: #293444;
+
+  // --- Table ---
+  --table-header-bg: #f8f8f9;
+  --table-header-text-color: #515a6e;
+
+  // --- Brand ---
+  --color-primary: #5b9cf6;
+  --color-primary-light: color-mix(in srgb, var(--color-primary) 75%, white);
+  --color-primary-dark: color-mix(in srgb, var(--color-primary) 75%, black);
+  --color-success: #67c23a;
+  --color-warning: #e6a23c;
+  --color-danger: #f56c6c;
+  --color-info: #909399;
+
+  // --- Surface ---
+  --bg-page: transparent;
+  --bg-card: #ffffff;
+  --border-color: #e8e8e8;
+  --border-color-light: #ebeef5;
+  --text-primary: #303133;
+  --text-secondary: #606266;
+  --text-muted: #909399;
+
+  // --- Spacing / Sizing ---
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --control-height-md: 36px;
+  --control-height-lg: 40px;
+  --toolbar-height: 50px;
+
+  // --- Shadows ---
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.06);
+  --shadow-card-hover: 0 4px 20px rgba(0, 0, 0, 0.1);
+  --shadow-navbar: 0 1px 4px rgba(0, 21, 41, 0.08);
+  --shadow-sidebar: 0 0 8px 0 rgba(0, 0, 0, 0.1);
+  --shadow-dropdown: 0 6px 16px rgba(0, 0, 0, 0.08), 0 3px 6px rgba(0, 0, 0, 0.05);
+  --shadow-dialog: 0 12px 40px rgba(0, 0, 0, 0.12);
+  --focus-ring-primary: 0 0 0 3px color-mix(in srgb, var(--color-primary) 12%, transparent);
+
+  // --- Radius ---
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  // --- Transitions ---
+  --transition-fast: 0.15s ease;
+  --transition-base: 0.28s;
+  --transition-slow: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+
+  // --- Tailwind shadcn compat ---
+  --background: 0 0% 100%;
+  --foreground: 222.2 84% 4.9%;
+  --card: 0 0% 100%;
+  --card-foreground: 222.2 84% 4.9%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222.2 84% 4.9%;
+  --primary: 216 96% 66%;
+  --primary-foreground: 210 40% 98%;
+  --secondary: 210 40% 96.1%;
+  --secondary-foreground: 222.2 47.4% 11.2%;
+  --muted: 210 40% 96.1%;
+  --muted-foreground: 215.4 16.3% 46.9%;
+  --accent: 210 40% 96.1%;
+  --accent-foreground: 222.2 47.4% 11.2%;
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 210 40% 98%;
+  --border: 214.3 31.8% 91.4%;
+  --input: 214.3 31.8% 91.4%;
+  --ring: 216 96% 66%;
+  --radius: 0.5rem;
+}
+
+.dark {
+  --theme-dark: 1;
+  --antd-bg-container: rgba(15, 23, 42, 0.78);
+  --antd-bg-elevated: rgba(15, 23, 42, 0.92);
+  --antd-border: rgba(148, 163, 184, 0.22);
+  --antd-drawer-bg: var(--antd-bg-elevated);
+  --antd-dropdown-bg: var(--antd-bg-elevated);
+  --settings-title-color: var(--text-primary);
+  --settings-label-color: var(--text-secondary);
+  --menu-bg: #1d1e1f;
+  --menu-hover: #171819;
+  --sub-menu-bg: #1d1e1f;
+  --sub-menu-hover: #171819;
+  --sub-menu-title-hover: #171819;
+  --fixed-header-bg: #171819;
+  --bg-page: transparent;
+  --bg-card: #1f1f1f;
+  --border-color: #3a3a3a;
+  --border-color-light: #2a2a2a;
+  --text-primary: #e5eaf3;
+  --text-secondary: #a3a6ad;
+  --text-muted: #73767a;
+  --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.25);
+  --shadow-card-hover: 0 4px 20px rgba(0, 0, 0, 0.35);
+  --shadow-navbar: 0 1px 4px rgba(0, 0, 0, 0.2);
+  --shadow-sidebar: 2px 0 8px rgba(0, 0, 0, 0.3);
+  --shadow-dropdown: 0 6px 16px rgba(0, 0, 0, 0.25);
+  --shadow-dialog: 0 12px 40px rgba(0, 0, 0, 0.3);
+  --table-header-bg: #28282a;
+  --table-header-text-color: #a3a6ad;
+
+  --background: 222.2 84% 4.9%;
+  --foreground: 210 40% 98%;
+  --card: 222.2 84% 4.9%;
+  --card-foreground: 210 40% 98%;
+  --popover: 222.2 84% 4.9%;
+  --popover-foreground: 210 40% 98%;
+  --primary: 216 96% 66%;
+  --primary-foreground: 222.2 47.4% 11.2%;
+  --secondary: 217.2 32.6% 17.5%;
+  --secondary-foreground: 210 40% 98%;
+  --muted: 217.2 32.6% 17.5%;
+  --muted-foreground: 215 20.2% 65.1%;
+  --accent: 217.2 32.6% 17.5%;
+  --accent-foreground: 210 40% 98%;
+  --destructive: 0 62.8% 30.6%;
+  --destructive-foreground: 210 40% 98%;
+  --border: 217.2 32.6% 17.5%;
+  --input: 217.2 32.6% 17.5%;
+  --ring: 212.7 26.8% 83.9%;
+}
+
+// ============================================================
+// Base – 全局重置
+// ============================================================
+
+:root[data-skin='skin-green'] {
+  --color-primary: var(--color-success);
+}
+:root[data-skin='skin-purple'] {
+  --color-primary: #8b5cf6;
+}
+:root[data-skin='skin-red'] {
+  --color-primary: var(--color-danger);
+}
+:root[data-skin='skin-yellow'] {
+  --color-primary: var(--color-warning);
+}
+
+@layer base {
+  * {
+    border-color: hsl(var(--border));
+  }
+
+  html {
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box;
+  }
+
+  body {
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: var(--bg-page);
+    color: var(--text-secondary);
+    font-family:
+      Helvetica Neue,
+      Helvetica,
+      'PingFang SC',
+      'Hiragino Sans GB',
+      'Microsoft YaHei',
+      Arial,
+      sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    line-height: 1.6;
+  }
+
+  label {
+    font-weight: 700;
+  }
+
+  a,
+  a:focus,
+  a:hover {
+    cursor: pointer;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  div:focus {
+    outline: none;
+  }
+
+  #app,
+  #root {
+    height: 100% !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .ant-app {
+    height: 100% !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  *,
+  *:before,
+  *:after {
+    box-sizing: inherit;
+  }
+
+  .ant-input,
+  .ant-input-affix-wrapper,
+  .ant-select-selector,
+  .ant-picker {
+    box-sizing: border-box !important;
+  }
+
+  .ant-input-affix-wrapper {
+    padding: 4px 11px !important;
+  }
+
+  .ant-input-affix-wrapper .ant-input {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-width: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  background: transparent !important;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+.ant-app {
+  min-height: 100vh;
+  background: transparent !important;
+}
+
+.ant-layout,
+.ant-layout-content,
+.ant-layout-header,
+.ant-layout-sider {
+  background: transparent !important;
+}
+
+// ============================================================
+// 全局毛玻璃变量
+// ============================================================
+
+:root {
+  --glass-bg-weak: rgba(255, 255, 255, 0.16);
+  --glass-bg: rgba(255, 255, 255, 0.28);
+  --glass-bg-strong: rgba(255, 255, 255, 0.42);
+  --glass-bg-modal: rgba(255, 255, 255, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.28);
+  --glass-shadow: 0 14px 38px rgba(15, 23, 42, 0.1);
+  --glass-blur: blur(12px) saturate(135%);
+  --glass-blur-strong: blur(16px) saturate(145%);
+}
+
+// ============================================================
+// Ant Design Card / Table / Form 全局兼容
+// ============================================================
+
+.ant-card {
+  background: var(--glass-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 var(--glass-bg-strong);
+}
+
+.ant-card-head {
+  background: transparent !important;
+  border-bottom: 1px solid var(--glass-border) !important;
+}
+
+.ant-card-body {
+  background: transparent !important;
+}
+
+.ant-table-wrapper {
+  border-radius: 12px;
+  overflow: hidden;
+
+  background: var(--glass-bg) !important;
+  border: 1px solid var(--glass-border);
+
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+
+  box-shadow: var(--glass-shadow);
+}
+
+.ant-table,
+.ant-table-container,
+.ant-table-content {
+  background: transparent !important;
+}
+
+.ant-table-thead > tr > th {
+  background: var(--glass-bg-strong) !important;
+  border-bottom: 1px solid var(--glass-border) !important;
+}
+
+.ant-table-tbody > tr > td {
+  background: var(--glass-bg-weak) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.22) !important;
+}
+
+.ant-table-tbody > tr:hover > td {
+  background: rgba(91, 156, 246, 0.12) !important;
+}
+
+.ant-table.ant-table-fix-end-shadow-show .ant-table-cell-fix-end,
+.ant-table.ant-table-fix-end-shadow-show .ant-table-tbody > tr:hover > td.ant-table-cell-fix-end,
+.ant-table.ant-table-fix-end-shadow-show .ant-table-tbody > tr:active > td.ant-table-cell-fix-end {
+  background-color: var(--glass-bg-modal) !important;
+}
+
+.ant-pagination,
+.ant-tabs,
+.ant-form,
+.ant-descriptions,
+.ant-list {
+  background: transparent;
+}
+
+.ant-modal-content,
+.ant-drawer-content,
+.ant-dropdown-menu {
+  background: var(--glass-bg-modal) !important;
+  backdrop-filter: var(--glass-blur-strong);
+  -webkit-backdrop-filter: var(--glass-blur-strong);
+}
+
+:root.dark {
+  --glass-bg-weak: rgba(15, 23, 42, 0.24);
+  --glass-bg: rgba(15, 23, 42, 0.58);
+  --glass-bg-strong: rgba(15, 23, 42, 0.78);
+  --glass-bg-modal: rgba(15, 23, 42, 0.92);
+  --glass-border: rgba(148, 163, 184, 0.22);
+}
+
+:root.dark .system-search-panel,
+:root.dark .admin-card.dept-tree,
+:root.dark .system-dict .dict-panel {
+  background: var(--glass-bg) !important;
+  color: var(--text-primary);
+}
+
+:root.dark .system-dict .dict-panel__header,
+:root.dark .system-dict .system-toolbar,
+:root.dark .system-dict .system-table-body,
+:root.dark .system-dict .admin-pager {
+  background: var(--glass-bg-weak) !important;
+}
+
+:root.dark .system-dict .dict-panel__header > div,
+:root.dark .system-search-form .ant-form-item-label > label {
+  color: var(--text-primary);
+}

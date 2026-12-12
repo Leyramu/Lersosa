@@ -1,0 +1,19 @@
+load("@protobuf//bazel:proto_library.bzl", "proto_library")
+
+proto_library(
+    name = "proto_proto",
+    srcs = [
+        "type.proto",
+        "type_get.proto",
+        "type_modify.proto",
+        "type_page.proto",
+        "type_remove.proto",
+        "type_save.proto",
+    ],
+    strip_import_prefix = "/api/stellar",
+    visibility = ["//visibility:public"],
+    deps = [
+        "@protobuf//:timestamp_proto",
+        "@protovalidate//proto/protovalidate/buf/validate:validate_proto",
+    ],
+)

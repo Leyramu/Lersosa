@@ -1,0 +1,15 @@
+syntax = "proto3";
+package service.candidate.v1.proto;
+option go_package = "github.com/leyramu/lersosa/api/stellar/service/candidate/v1;v1";
+import "service/candidate/v1/proto/candidate_save.proto";
+import "service/candidate/v1/proto/candidate_get.proto";
+import "service/candidate/v1/proto/candidate_page.proto";
+import "service/candidate/v1/proto/candidate_modify.proto";
+import "service/candidate/v1/proto/candidate_remove.proto";
+service Candidate {
+ rpc SaveCandidate(CandidateSaveRequest) returns (CandidateSaveReply) {}
+ rpc GetCandidate(CandidateGetRequest) returns (CandidateGetReply) {}
+ rpc PageCandidate(CandidatePageRequest) returns (CandidatePageReply) {}
+ rpc ModifyCandidate(CandidateModifyRequest) returns (CandidateModifyReply) {}
+ rpc RemoveCandidate(CandidateRemoveRequest) returns (CandidateRemoveReply) {}
+}

@@ -1,0 +1,10 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "model",
+    srcs = [
+        "models_gen.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/api/bff/web/stellar/candidate/v1/graphql/model",
+    visibility = ["//visibility:public"],
+)

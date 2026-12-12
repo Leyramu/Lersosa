@@ -1,0 +1,301 @@
+// ============================================================
+// System – 系统管理页面通用样式
+// ============================================================
+
+.system-search-panel {
+  min-height: 140px;
+  padding: var(--space-5) var(--space-6);
+  background: rgba(255, 255, 255, 0.52) !important;
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.36) !important;
+  border-radius: var(--radius-lg);
+}
+
+.system-search-form {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 28px;
+  row-gap: var(--space-4);
+  align-items: flex-start;
+
+  .ant-form-item {
+    margin: 0;
+  }
+
+  .ant-form-item-label {
+    min-width: 72px;
+    padding-right: 12px;
+    text-align: right;
+
+    > label {
+      height: var(--control-height-md);
+      color: #303133;
+      font-size: 14px;
+      font-weight: 600;
+    }
+  }
+
+  .ant-input,
+  .ant-picker {
+    border-color: var(--border-color);
+    border-radius: var(--radius-md);
+    background: rgba(255, 255, 255, 0.86);
+    box-shadow: var(--shadow-xs);
+    transition: all var(--transition-fast);
+
+    &:focus,
+    &:focus-within {
+      border-color: var(--color-primary);
+      box-shadow: var(--focus-ring-primary);
+    }
+  }
+
+  .ant-select-selector {
+    border-color: var(--border-color);
+    border-radius: var(--radius-md);
+    background: rgba(255, 255, 255, 0.86) !important;
+    box-shadow: var(--shadow-xs);
+    transition: all var(--transition-fast);
+
+    &:hover,
+    &:focus,
+    &:focus-within {
+      border-color: var(--color-primary);
+      box-shadow: var(--focus-ring-primary);
+    }
+  }
+
+  .ant-picker {
+    width: 286px;
+  }
+}
+
+.system-search-action {
+  flex-basis: 100%;
+  padding-left: 0;
+}
+
+.system-data-table .ant-table {
+  border-radius: var(--radius-lg);
+  color: var(--text-secondary);
+  overflow: hidden;
+}
+
+.system-data-table .ant-table-thead > tr > th {
+  height: 40px;
+  font-weight: 600;
+  text-align: center;
+  background: var(--glass-bg-strong) !important;
+  color: var(--table-header-text-color);
+  border-bottom: 1px solid var(--glass-border);
+  font-size: 13px;
+  word-break: break-word;
+}
+
+.system-data-table .ant-table-tbody > tr > td {
+  height: 52px;
+  padding: 10px 14px;
+  border-color: var(--border-color-light);
+  text-align: center;
+  color: var(--text-secondary);
+  transition: background var(--transition-fast);
+}
+
+.system-data-table .ant-table-tbody > tr:hover > td {
+  background: rgba(64, 158, 255, 0.03) !important;
+}
+
+.system-data-table .ant-table-selection-column {
+  width: 48px;
+}
+
+.system-data-table .ant-table-cell-fix-right {
+  background: var(--glass-bg-strong);
+}
+
+.system-table-body {
+  padding: var(--space-4) var(--space-5) var(--space-3);
+}
+
+.system-toolbar {
+  height: var(--toolbar-height);
+  border-bottom: 1px solid var(--border-color-light);
+  padding: 0 var(--space-4);
+  display: flex;
+  align-items: center;
+
+  .ant-btn {
+    height: 36px;
+    border-radius: 8px;
+    font-weight: 500;
+  }
+
+  .ant-btn[disabled],
+  .ant-btn:disabled {
+    opacity: 1;
+  }
+}
+
+.system-status-switch {
+  display: inline-flex;
+  height: 22px;
+  width: 44px;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--color-primary);
+  padding: 2px;
+  vertical-align: middle;
+  transition: background var(--transition-base);
+  cursor: pointer;
+
+  &::after {
+    display: block;
+    height: 18px;
+    width: 18px;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    content: '';
+    transform: translateX(22px);
+    transition: transform var(--transition-base);
+  }
+
+  &.is-off {
+    background: #c0c4cc;
+
+    &::after {
+      transform: translateX(0);
+    }
+  }
+}
+
+.system-drawer-form .ant-form-item-label > label {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+// ============================================================
+// System Modal Form – 弹窗表单通用布局
+// ============================================================
+
+.system-modal-form {
+  padding-top: var(--space-2);
+}
+
+.system-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 20px;
+}
+
+// ============================================================
+// System Icon Picker – 图标选择器
+// ============================================================
+
+.system-icon-picker {
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 11px;
+  border: 1px solid #d9d9d9;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  transition: border-color var(--transition-fast);
+  background: #fff;
+
+  &:hover {
+    border-color: var(--color-primary);
+  }
+}
+
+.system-icon-preview {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 16px;
+}
+
+.system-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 4px;
+}
+
+.system-icon-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  font-size: 18px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  color: var(--text-secondary);
+
+  &:hover {
+    background: #e6f4ff;
+    color: var(--color-primary);
+  }
+}
+
+.system-icon-item--selected {
+  background: var(--color-primary);
+  color: #fff;
+
+  &:hover {
+    background: var(--color-primary-light);
+    color: #fff;
+  }
+}
+
+// ============================================================
+// System Tree Toolbar – 树形页面工具栏按钮颜色覆盖
+// 用于菜单管理、部门管理等树形数据页面
+// 按钮顺序：新增(blue) → 级联删除/操作(red) → 展开折叠(gray)
+// ============================================================
+
+.system-tree-toolbar {
+  > .ant-space:first-child {
+    .ant-space-item:nth-child(2) .ant-btn {
+      border-color: #f4caca !important;
+      background: #fef0f0 !important;
+      color: #e9a0a0 !important;
+
+      &:not(:disabled):hover {
+        border-color: #f56c6c !important;
+        background: #fde2e2 !important;
+        color: #f56c6c !important;
+      }
+
+      &:not(:disabled):active {
+        border-color: #dd6161 !important;
+        background: #fbd5d5 !important;
+        color: #c45656 !important;
+      }
+    }
+
+    .ant-space-item:nth-child(3) .ant-btn {
+      border-color: #dcdfe6 !important;
+      background: #f7f8fa !important;
+      color: #606266 !important;
+
+      &:hover {
+        border-color: #c8ccd5 !important;
+        background: #edf0f5 !important;
+        color: #475569 !important;
+      }
+
+      &:active {
+        border-color: #b3bac7 !important;
+        background: #e2e6ee !important;
+        color: #303133 !important;
+      }
+    }
+  }
+}

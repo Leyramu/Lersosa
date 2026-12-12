@@ -1,0 +1,299 @@
+// ============================================================
+// Loading Animations - 内容加载动画
+// ============================================================
+
+@use '../styles/variables' as *;
+
+// 骨架屏
+.skeleton {
+  background: linear-gradient(90deg, var(--border-color-light) 25%, var(--glass-bg-strong) 50%, var(--border-color-light) 75%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.5s ease-in-out infinite;
+  border-radius: var(--radius-md);
+}
+
+@keyframes skeletonShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+// 骨架屏行
+.skeleton-line {
+  height: 16px;
+  margin-bottom: 12px;
+  border-radius: var(--radius-sm);
+
+  &:last-child {
+    width: 60%;
+  }
+}
+
+// 骨架屏圆形
+.skeleton-circle {
+  border-radius: 50%;
+}
+
+// 骨架屏卡片
+.skeleton-card {
+  padding: var(--space-6);
+  background: var(--glass-bg);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--glass-border);
+}
+
+// 加载旋转器
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--border-color-light);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+// 小型旋转器
+.spinner-sm {
+  width: 20px;
+  height: 20px;
+  border-width: 2px;
+}
+
+// 大型旋转器
+.spinner-lg {
+  width: 60px;
+  height: 60px;
+  border-width: 4px;
+}
+
+// 点状加载器
+.loading-dots {
+  display: inline-flex;
+  gap: 4px;
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    background: var(--color-primary);
+    border-radius: 50%;
+    animation: loadingDot 1.4s ease-in-out infinite;
+
+    &:nth-child(1) {
+      animation-delay: 0s;
+    }
+    &:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+    &:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+  }
+}
+
+@keyframes loadingDot {
+  0%,
+  80%,
+  100% {
+    transform: scale(0.6);
+    opacity: 0.5;
+  }
+  40% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+// 波纹加载器
+.loading-ripple {
+  position: relative;
+  width: 40px;
+  height: 40px;
+
+  .ripple {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: 2px solid var(--color-primary);
+    border-radius: 50%;
+    animation: loadingRipple 1.5s ease-out infinite;
+
+    &:nth-child(2) {
+      animation-delay: 0.5s;
+    }
+
+    &:nth-child(3) {
+      animation-delay: 1s;
+    }
+  }
+}
+
+@keyframes loadingRipple {
+  0% {
+    transform: scale(0);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+// 进度条
+.progress-bar {
+  height: 4px;
+  background: var(--border-color-light);
+  border-radius: 2px;
+  overflow: hidden;
+
+  &__fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--color-primary), var(--color-success));
+    border-radius: 2px;
+    transition: width $transition-base;
+  }
+}
+
+// 不确定进度条
+.progress-indeterminate {
+  position: relative;
+  height: 4px;
+  background: var(--border-color-light);
+  overflow: hidden;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 30%;
+    height: 100%;
+    background: var(--color-primary);
+    animation: progressIndeterminate 1.5s ease-in-out infinite;
+  }
+}
+
+@keyframes progressIndeterminate {
+  0% {
+    left: -30%;
+  }
+  100% {
+    left: 100%;
+  }
+}
+
+// 加载覆盖层
+.loading-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--glass-bg-modal);
+  backdrop-filter: var(--glass-blur);
+  z-index: 10;
+  animation: fadeIn $duration-fast ease;
+}
+
+// 暗色加载覆盖层
+.loading-overlay-dark {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+// 内容占位符
+.content-placeholder {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  &__avatar {
+    width: 48px;
+    height: 48px;
+    @extend .skeleton-circle;
+    @extend .skeleton;
+  }
+
+  &__title {
+    height: 24px;
+    width: 200px;
+    @extend .skeleton;
+  }
+
+  &__text {
+    @extend .skeleton-line;
+  }
+}
+
+// 表格骨架
+.table-skeleton {
+  .ant-table-thead {
+    .skeleton {
+      height: 20px;
+    }
+  }
+
+  .ant-table-tbody {
+    .skeleton {
+      height: 16px;
+    }
+  }
+}
+
+// 卡片骨架
+.card-skeleton {
+  padding: var(--space-6);
+  background: var(--glass-bg);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--glass-border);
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  &__cover {
+    width: 100%;
+    height: 200px;
+    margin-bottom: 20px;
+    @extend .skeleton;
+  }
+
+  &__title {
+    height: 20px;
+    width: 60%;
+    @extend .skeleton;
+  }
+
+  &__description {
+    margin-top: 16px;
+
+    .skeleton-line {
+      &:nth-child(1) {
+        width: 100%;
+      }
+      &:nth-child(2) {
+        width: 90%;
+      }
+      &:nth-child(3) {
+        width: 70%;
+      }
+    }
+  }
+}

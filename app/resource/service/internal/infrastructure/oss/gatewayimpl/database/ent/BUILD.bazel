@@ -1,0 +1,23 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+_ENT_SOURCES = glob(["*.go"], exclude = ["*_test.go"], allow_empty = True)
+_ENT_TESTS = glob(["*_test.go"], allow_empty = True)
+_ENT_BAD_NAME = [n for n in _ENT_SOURCES if not (n.startswith("oss_") and n.endswith("_store.go"))]
+_ENT_ORPHAN_TESTS = [t for t in _ENT_TESTS if t[:-8] + ".go" not in _ENT_SOURCES]
+fail("架构违规：ent 包只允许 oss_<可选中间名>_store.go，以下文件不符合：%s" % (_ENT_BAD_NAME,)) if _ENT_BAD_NAME else None
+fail("架构违规：ent 包必须至少包含一个以 oss_ 开头且以 _store.go 结尾的源文件") if not _ENT_SOURCES else None
+fail("架构违规：以下测试文件没有同名源文件：%s" % (_ENT_ORPHAN_TESTS,)) if _ENT_ORPHAN_TESTS else None
+
+go_library(
+    name = "ent",
+    srcs = [
+        "oss_store.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/app/resource/service/internal/infrastructure/oss/gatewayimpl/database/ent",
+    visibility = ["//app/resource/service:__subpackages__"],
+    deps = [
+        "//pkg/db/ent",
+        "//pkg/db/ent/oss",
+        "//pkg/tx",
+    ],
+)

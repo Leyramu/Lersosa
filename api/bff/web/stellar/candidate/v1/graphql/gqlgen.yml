@@ -1,0 +1,42 @@
+schema:
+  - schema.graphqls
+
+exec:
+  filename: graph/graph_gen.go
+  package: graph
+
+model:
+  filename: model/models_gen.go
+  package: model
+
+skip_mod_tidy: true
+
+models:
+  ID:
+    model:
+      - github.com/99designs/gqlgen/graphql.ID
+  Int:
+    model:
+      - github.com/99designs/gqlgen/graphql.Int32
+  JSON:
+    model:
+      - github.com/99designs/gqlgen/graphql.Map
+
+  StellarCandidateMatch:
+    fields:
+      matchID:
+        fieldName: ID
+      knownName:
+        fieldName: Name
+  StellarDiscoveryPage:
+    fields:
+      rows:
+        fieldName: Discoveries
+  StellarHistoryPage:
+    fields:
+      rows:
+        fieldName: Histories
+
+  Time:
+    model:
+      - github.com/leyramu/lersosa/pkg/graphql.Time

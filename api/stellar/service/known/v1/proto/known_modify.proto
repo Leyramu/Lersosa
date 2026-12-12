@@ -1,0 +1,71 @@
+syntax = "proto3";
+
+package service.known.v1.proto;
+
+option go_package = "github.com/leyramu/lersosa/api/stellar/service/known/v1;v1";
+
+import "buf/validate/validate.proto";
+
+// 修改已知星体请求
+message KnownModifyRequest {
+  int64 known_id = 1 [
+    (buf.validate.field).int64.gte = 1000000000000000
+  ];
+
+  string source_catalog = 2 [
+    (buf.validate.field).string.min_len = 1,
+    (buf.validate.field).string.max_len = 100,
+    (buf.validate.field).string.pattern = "[^\\p{Z}\\x{0009}-\\x{000D}\\x{0085}]"
+  ];
+
+  string source_object_id = 3 [
+    (buf.validate.field).string.min_len = 1,
+    (buf.validate.field).string.max_len = 200,
+    (buf.validate.field).string.pattern = "[^\\p{Z}\\x{0009}-\\x{000D}\\x{0085}]"
+  ];
+
+  string name = 4 [
+    (buf.validate.field).string.min_len = 1,
+    (buf.validate.field).string.max_len = 200,
+    (buf.validate.field).string.pattern = "[^\\p{Z}\\x{0009}-\\x{000D}\\x{0085}]"
+  ];
+
+  optional int64 type_id = 5 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).int64.gte = 1000000000000000
+  ];
+
+  optional double period = 6;
+
+  optional double dispersion_measure = 7;
+
+  double ra_deg = 8;
+
+  double dec_deg = 9;
+
+  optional double galactic_longitude = 10;
+
+  optional double galactic_latitude = 11;
+
+  optional string metadata = 12;
+
+  optional bool is_enable = 13;
+
+  optional int64 create_dept = 14 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).int64.gte = 1000000000000000
+  ];
+
+  optional int64 create_by = 15 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).int64.gte = 1000000000000000
+  ];
+
+  optional int64 update_by = 16 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).int64.gte = 1000000000000000
+  ];
+}
+
+// 修改已知星体响应
+message KnownModifyReply {}

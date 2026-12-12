@@ -1,0 +1,79 @@
+syntax = "proto3";
+
+package service.oss.v1.proto;
+
+option go_package = "github.com/leyramu/lersosa/api/resource/service/oss/v1;v1";
+
+import "google/protobuf/timestamp.proto";
+import "buf/validate/validate.proto";
+
+// 获取文件分页请求
+message OssPageRequest {
+  int32 page_num = 1 [
+    (buf.validate.field).int32.gte = 1
+  ];
+
+  int32 page_size = 2 [
+    (buf.validate.field).int32.gte = 1,
+    (buf.validate.field).int32.lte = 500
+  ];
+
+  optional string object_key = 3;
+
+  optional string file_name = 4 [
+    (buf.validate.field).string.max_len = 255
+  ];
+
+  optional string original_name = 5 [
+    (buf.validate.field).string.max_len = 255
+  ];
+
+  optional string file_suffix = 6 [
+    (buf.validate.field).string.max_len = 10
+  ];
+
+  optional string url = 7 [
+    (buf.validate.field).string.max_len = 500
+  ];
+
+  optional string content_type = 8 [
+    (buf.validate.field).string.max_len = 100
+  ];
+
+  optional string service = 9 [
+    (buf.validate.field).string.max_len = 32
+  ];
+
+  optional bool is_enable = 10;
+
+  // 指定文件集合时与其他筛选条件取交集，空集合沿用普通分页查询。
+  repeated int64 oss_ids = 11 [
+    (buf.validate.field).repeated.max_items = 100,
+    (buf.validate.field).repeated.items.int64.gte = 1000000000000000
+  ];
+}
+
+// 获取文件分页响应
+message OssPageReply {
+  // 文件
+  message Oss {
+    int64 oss_id = 1;
+    string object_key = 2;
+    string file_name = 3;
+    string original_name = 4;
+    string file_suffix = 5;
+    string url = 6;
+    int64 file_size = 7;
+    optional string content_type = 8;
+    string service = 9;
+    bool is_enable = 10;
+    optional int64 create_dept = 11;
+    optional int64 create_by = 12;
+    google.protobuf.Timestamp create_time = 13;
+    optional int64 update_by = 14;
+    google.protobuf.Timestamp update_time = 15;
+  }
+
+  repeated Oss rows = 1;
+  int32 total = 2;
+}

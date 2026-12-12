@@ -1,0 +1,52 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+_RPC_SOURCES = glob(["*.go"], exclude = ["*_test.go"], allow_empty = True)
+_RPC_TESTS = glob(["*_test.go"], allow_empty = True)
+_RPC_ADAPTERS = glob(["oss_adapter_v*.go"], exclude = ["*_test.go"])
+_RPC_BAD_NAME = [name for name in _RPC_SOURCES if name not in _RPC_ADAPTERS]
+_RPC_VERSION_OF = {name: name.split("_adapter_v")[-1][:-3] for name in _RPC_ADAPTERS}
+_RPC_VERSIONS = [_RPC_VERSION_OF[name] for name in _RPC_ADAPTERS]
+_RPC_BAD_VERSION = [name for name in _RPC_ADAPTERS if not _RPC_VERSION_OF[name].isdigit()]
+_RPC_DUP_VERSIONS = [v for v in _RPC_VERSIONS if len([x for x in _RPC_VERSIONS if x == v]) > 1]
+_RPC_ORPHAN_TESTS = [t for t in _RPC_TESTS if t[:-8] + ".go" not in _RPC_SOURCES]
+fail("架构违规：rpc 包只能包含 oss_adapter_v*.go，以下文件不符合命名：%s" % (_RPC_BAD_NAME,)) if _RPC_BAD_NAME else None
+fail("架构违规：rpc 包必须至少包含一个 oss_adapter_v*.go") if not _RPC_ADAPTERS else None
+fail("架构违规：rpc 版本号必须为纯数字（如 v1、v2），以下文件不符合：%s" % (_RPC_BAD_VERSION,)) if _RPC_BAD_VERSION else None
+fail("架构违规：同一 rpc 版本只能有一个文件，重复版本：%s" % (_RPC_DUP_VERSIONS,)) if _RPC_DUP_VERSIONS else None
+fail("架构违规：以下测试文件没有同名源文件：%s" % (_RPC_ORPHAN_TESTS,)) if _RPC_ORPHAN_TESTS else None
+
+go_library(
+    name = "rpc",
+    srcs = [
+        "oss_adapter_v1.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/app/resource/service/internal/adapter/oss/rpc",
+    visibility = ["//app/resource/service:__subpackages__"],
+    deps = [
+        "//api/resource/service/oss/v1:oss",
+        "//app/resource/service/internal/adapter/oss/api",
+        "//app/resource/service/internal/adapter/oss/dto",
+        "//app/resource/service/internal/adapter/oss/dto/co",
+        "//pkg/exception/adapter",
+        "//pkg/log",
+        "//pkg/observability",
+        "@org_golang_google_grpc//:grpc",
+    ],
+)
+
+go_test(
+    name = "rpc_test",
+    srcs = [
+        "oss_adapter_v1_test.go",
+    ],
+    embed = [":rpc"],
+    deps = [
+        "//api/resource/service/oss/v1:oss",
+        "//app/resource/service/internal/adapter/oss/api",
+        "//app/resource/service/internal/adapter/oss/dto",
+        "//pkg/utils/snowflake",
+        "@org_golang_google_grpc//:grpc",
+        "@org_golang_google_grpc//credentials/insecure",
+        "@org_golang_google_grpc//test/bufconn",
+    ],
+)

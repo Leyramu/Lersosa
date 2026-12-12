@@ -1,0 +1,11 @@
+# gazelle:proto_strip_import_prefix /api/resource
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "service",
+    srcs = [
+        "generate.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/api/resource/service",
+    visibility = ["//visibility:public"],
+)

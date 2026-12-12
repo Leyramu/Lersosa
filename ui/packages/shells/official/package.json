@@ -1,0 +1,48 @@
+{
+  "name": "official-web",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "lint": "vp lint --max-warnings 0",
+    "check": "vp check --no-fmt --no-lint",
+    "format": "vp fmt --check .",
+    "format:fix": "vp fmt .",
+    "test": "vp test --config ../../../vite.config.ts --project official-web",
+    "dev": "vp dev",
+    "build": "vp run compile",
+    "preview": "vp preview"
+  },
+  "dependencies": {
+    "@ant-design/icons": "catalog:",
+    "ai": "catalog:",
+    "antd": "catalog:",
+    "eve": "catalog:",
+    "i18next": "catalog:",
+    "i18next-browser-languagedetector": "catalog:",
+    "lucide-react": "catalog:",
+    "react": "catalog:",
+    "react-compiler-runtime": "catalog:",
+    "react-dom": "catalog:",
+    "react-i18next": "catalog:",
+    "react-router-dom": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "catalog:",
+    "@types/bun": "catalog:",
+    "@types/node": "catalog:",
+    "@types/postcss-load-config": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "autoprefixer": "catalog:",
+    "postcss": "catalog:",
+    "postcss-load-config": "catalog:",
+    "sass": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:",
+    "@lersosa/tooling-vite": "workspace:*"
+  }
+}

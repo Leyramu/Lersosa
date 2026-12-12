@@ -1,0 +1,28 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "server",
+    srcs = [
+        "server.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/app/bff/web/internal/server",
+    visibility = ["//app/bff/web:__subpackages__"],
+    deps = [
+        "//app/bff/web/internal/server/http",
+        "//app/bff/web/internal/server/http/interceptor",
+        "@com_github_goforj_wire//:wire",
+    ],
+)
+
+go_test(
+    name = "server_test",
+    srcs = [
+        "server_test.go",
+    ],
+    embed = [":server"],
+    deps = [
+        "//app/bff/web/internal/conf",
+        "@com_github_go_kratos_kratos_v3//config",
+        "@com_github_go_kratos_kratos_v3//config/file",
+    ],
+)

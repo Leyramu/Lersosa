@@ -1,0 +1,11 @@
+diff --git a/go.work b/go.work
+deleted file mode 100644
+--- a/go.work
++++ /dev/null
+@@ -1,6 +0,0 @@
+-go 1.20
+-
+-use (
+-	.
+-	./benchmark
+-)

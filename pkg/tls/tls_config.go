@@ -62,7 +62,7 @@ func (info SSLInfo) ServerConfig() (*tls.Config, error) {
 
 // ClientConfig 获取客户端TLS配置.
 func (info SSLInfo) ClientConfig() (*tls.Config, error) {
-	var tlsConfig = &tls.Config{
+	tlsConfig := &tls.Config{
 		InsecureSkipVerify: info.InsecureSkipVerify,
 		MinVersion:         tls.VersionTLS13,
 	}

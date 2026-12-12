@@ -1,0 +1,5 @@
+# Patches for third-party dependencies, registered in //:MODULE.bazel.
+exports_files(
+    glob(["*.patch"]),
+    visibility = ["//visibility:public"],
+)

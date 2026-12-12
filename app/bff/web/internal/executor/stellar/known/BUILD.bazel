@@ -1,0 +1,19 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "known",
+    srcs = [
+        "known_executor.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/app/bff/web/internal/executor/stellar/known",
+    visibility = ["//app/bff/web:__subpackages__"],
+    deps = [
+        "//api/bff/web/stellar/known/v1/graphql/model",
+        "//api/stellar/service/known/v1:known",
+        "//app/bff/web/internal/acl/stellar/known/convertor",
+        "//app/bff/web/internal/client/stellar",
+        "//pkg/graphql",
+        "//pkg/observability",
+        "@org_golang_google_protobuf//proto",
+    ],
+)

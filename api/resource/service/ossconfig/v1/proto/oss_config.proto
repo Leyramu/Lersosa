@@ -1,0 +1,37 @@
+syntax = "proto3";
+
+package service.ossconfig.v1.proto;
+
+import "service/ossconfig/v1/proto/oss_config_save.proto";
+import "service/ossconfig/v1/proto/oss_config_import.proto";
+import "service/ossconfig/v1/proto/oss_config_modify.proto";
+import "service/ossconfig/v1/proto/oss_config_remove.proto";
+import "service/ossconfig/v1/proto/oss_config_get.proto";
+import "service/ossconfig/v1/proto/oss_config_page.proto";
+import "service/ossconfig/v1/proto/oss_config_get_default.proto";
+
+option go_package = "github.com/leyramu/lersosa/api/resource/service/ossconfig/v1;v1";
+
+// 资源配置服务
+service OssConfig {
+  // 新增资源配置
+  rpc SaveOssConfig(OssConfigSaveRequest) returns (OssConfigSaveReply) {}
+
+  // 导入OSS配置模板文件
+  rpc ImportOssConfig(stream OssConfigImportRequest) returns (OssConfigImportReply) {}
+
+  // 修改资源配置
+  rpc ModifyOssConfig(OssConfigModifyRequest) returns (OssConfigModifyReply) {}
+
+  // 删除资源配置
+  rpc RemoveOssConfig(OssConfigRemoveRequest) returns (OssConfigRemoveReply) {}
+
+  // 获取资源配置
+  rpc GetOssConfig(OssConfigGetRequest) returns (OssConfigGetReply) {}
+
+  // 分页查询资源配置列表
+  rpc PageOssConfig(OssConfigPageRequest) returns (OssConfigPageReply) {}
+
+  // 获取默认资源配置
+  rpc GetDefaultOssConfig(OssConfigGetDefaultRequest) returns (OssConfigGetDefaultReply) {}
+}

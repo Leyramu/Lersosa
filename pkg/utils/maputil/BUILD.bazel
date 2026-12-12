@@ -1,0 +1,10 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "maputil",
+    srcs = [
+        "map.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/pkg/utils/maputil",
+    visibility = ["//visibility:public"],
+)

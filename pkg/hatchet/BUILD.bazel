@@ -1,0 +1,20 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+package(default_visibility = ["//visibility:public"])
+
+go_library(
+    name = "hatchet",
+    srcs = [
+        "worker.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/pkg/hatchet",
+    visibility = ["//visibility:public"],
+)
+
+go_test(
+    name = "hatchet_test",
+    srcs = [
+        "worker_test.go",
+    ],
+    embed = [":hatchet"],
+)

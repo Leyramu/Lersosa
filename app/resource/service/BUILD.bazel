@@ -1,0 +1,11 @@
+# gazelle:prefix github.com/leyramu/lersosa/app/resource/service
+# Gazelle populates Go targets here when source files are present.
+
+load("@rules_go//go:def.bzl", "go_test")
+
+go_test(
+    name = "service_test",
+    srcs = [
+        "architecture_test.go",
+    ],
+)

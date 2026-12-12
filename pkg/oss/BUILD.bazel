@@ -1,0 +1,14 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "oss",
+    srcs = [
+        "provider.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/pkg/oss",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//pkg/oss/template",
+        "@com_github_goforj_wire//:wire",
+    ],
+)

@@ -1,0 +1,20 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+_EVENT_SOURCES = glob(["*.go"], exclude = ["*_test.go"], allow_empty = True)
+_EVENT_TESTS = glob(["*_test.go"], allow_empty = True)
+_EVENT_ORPHAN_TESTS = [t for t in _EVENT_TESTS if t[:-8] + ".go" not in _EVENT_SOURCES]
+fail("架构违规：event 包必须且仅包含 oss_event_subscriber.go，实际为 %s" % (_EVENT_SOURCES,)) if _EVENT_SOURCES != ["oss_event_subscriber.go"] else None
+fail("架构违规：以下测试文件没有同名源文件：%s" % (_EVENT_ORPHAN_TESTS,)) if _EVENT_ORPHAN_TESTS else None
+
+go_library(
+    name = "event",
+    srcs = [
+        "oss_event_subscriber.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/app/resource/service/internal/adapter/oss/event",
+    visibility = ["//app/resource/service:__subpackages__"],
+    deps = [
+        "//app/resource/service/internal/adapter/oss/api",
+        "//pkg/log",
+    ],
+)

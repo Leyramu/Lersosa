@@ -1,0 +1,22 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "known",
+    srcs = [
+        "known.pb.go",
+        "known_grpc.pb.go",
+        "known_http.pb.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/api/bff/web/stellar/known/v1",
+    visibility = ["//visibility:public"],
+    deps = [
+        "@com_github_go_kratos_kratos_v3//transport/http",
+        "@org_golang_google_genproto_googleapis_api//annotations",
+        "@org_golang_google_genproto_googleapis_api//httpbody",
+        "@org_golang_google_grpc//:grpc",
+        "@org_golang_google_grpc//codes",
+        "@org_golang_google_grpc//status",
+        "@org_golang_google_protobuf//reflect/protoreflect",
+        "@org_golang_google_protobuf//runtime/protoimpl",
+    ],
+)

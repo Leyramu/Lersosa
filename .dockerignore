@@ -1,0 +1,12 @@
+**/node_modules
+**/configs
+**/.env
+**/.env.*
+**/*.key
+**/*.pem
+**/*.p12
+**/*.pfx
+**/bin
+**/build
+**/dist
+**/target

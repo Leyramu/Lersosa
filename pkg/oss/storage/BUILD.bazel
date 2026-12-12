@@ -1,0 +1,38 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "storage",
+    srcs = [
+        "ceph_storage.go",
+        "rustfs_storage.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/pkg/oss/storage",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//pkg/oss/api",
+        "//pkg/oss/entity",
+        "//pkg/utils/snowflake",
+        "@com_github_aws_aws_sdk_go_v2//aws",
+        "@com_github_aws_aws_sdk_go_v2_credentials//:credentials",
+        "@com_github_aws_aws_sdk_go_v2_feature_s3_transfermanager//:transfermanager",
+        "@com_github_aws_aws_sdk_go_v2_service_s3//:s3",
+        "@com_github_aws_aws_sdk_go_v2_service_s3//types",
+        "@com_github_aws_smithy_go//middleware",
+        "@com_github_aws_smithy_go//transport/http",
+    ],
+)
+
+go_test(
+    name = "storage_test",
+    srcs = [
+        "ceph_storage_test.go",
+        "rustfs_storage_test.go",
+    ],
+    embed = [":storage"],
+    deps = [
+        "//pkg/oss/entity",
+        "@com_github_aws_aws_sdk_go_v2//aws",
+        "@com_github_aws_aws_sdk_go_v2_service_s3//:s3",
+        "@com_github_stretchr_testify//require",
+    ],
+)

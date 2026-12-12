@@ -1,0 +1,18 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "graph",
+    srcs = [
+        "graph_gen.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/api/bff/web/stellar/type/v1/graphql/graph",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//api/bff/web/stellar/type/v1/graphql/model",
+        "//pkg/graphql",
+        "@com_github_99designs_gqlgen//graphql",
+        "@com_github_99designs_gqlgen//graphql/introspection",
+        "@com_github_vektah_gqlparser_v2//:gqlparser",
+        "@com_github_vektah_gqlparser_v2//ast",
+    ],
+)

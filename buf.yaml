@@ -1,0 +1,19 @@
+version: v2
+
+modules:
+  - path: api/ai
+  - path: api/auth
+  - path: api/bff
+  - path: api/resource
+  - path: api/gen
+  - path: api/hatchet
+  - path: api/stellar
+  - path: api/system
+
+deps:
+  - buf.build/googleapis/googleapis
+  - buf.build/bufbuild/protovalidate
+
+breaking:
+  use:
+    - FILE

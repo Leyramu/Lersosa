@@ -1,0 +1,20 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "edge",
+    srcs = [
+        "edge_interceptor.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/app/bff/web/internal/server/http/interceptor/edge",
+    visibility = ["//app/bff/web:__subpackages__"],
+    deps = ["//pkg/security"],
+)
+
+go_test(
+    name = "edge_test",
+    srcs = [
+        "edge_interceptor_test.go",
+    ],
+    embed = [":edge"],
+    deps = ["//pkg/security"],
+)

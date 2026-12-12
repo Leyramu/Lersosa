@@ -1,0 +1,43 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+# Gazelle fills explicit `deps` based on real Go imports.
+_MODEL_SOURCES = glob(["*.go"], exclude = ["*_test.go"], allow_empty = True)
+_MODEL_TESTS = glob(["*_test.go"], allow_empty = True)
+_MODEL_SUFFIXES = [
+    "_aggregate.go",
+    "_entity.go",
+    "_enum.go",
+    "_errors.go",
+    "_event.go",
+    "_value.go",
+]
+_MODEL_BAD_SUFFIX = [n for n in _MODEL_SOURCES if len([s for s in _MODEL_SUFFIXES if n.endswith(s)]) == 0]
+_MODEL_ANCHORS = ["oss_config_aggregate.go", "oss_config_entity.go"]
+_MODEL_ANCHOR_HITS = [n for n in _MODEL_SOURCES if n in _MODEL_ANCHORS]
+_MODEL_AGGREGATES = [n for n in _MODEL_SOURCES if n.endswith("_aggregate.go")]
+_MODEL_ORPHAN_TESTS = [t for t in _MODEL_TESTS if t[:-8] + ".go" not in _MODEL_SOURCES]
+fail("架构违规：model 包内文件必须以 DDD 后缀结尾（_aggregate/_entity/_value/_event/_enum/_errors），以下文件不符合：%s" % (_MODEL_BAD_SUFFIX,)) if _MODEL_BAD_SUFFIX else None
+fail("架构违规：model 包必须包含 oss_config_entity.go 或 oss_config_aggregate.go，实际为 %s" % (_MODEL_SOURCES,)) if not _MODEL_ANCHOR_HITS else None
+fail("架构违规：model 包至多只能有一个 _aggregate.go，实际为 %s" % (_MODEL_AGGREGATES,)) if len(_MODEL_AGGREGATES) > 1 else None
+fail("架构违规：以下测试文件没有同名源文件：%s" % (_MODEL_ORPHAN_TESTS,)) if _MODEL_ORPHAN_TESTS else None
+
+go_library(
+    name = "model",
+    srcs = [
+        "oss_config_entity.go",
+    ],
+    importpath = "github.com/leyramu/lersosa/app/resource/service/internal/domain/ossconfig/model",
+    visibility = [
+        "//app/resource/service/cmd/server:__subpackages__",
+        "//app/resource/service/internal:__subpackages__",
+    ],
+)
+
+go_test(
+    name = "model_test",
+    srcs = [
+        "oss_config_entity_test.go",
+    ],
+    embed = [":model"],
+    deps = ["@com_github_stretchr_testify//require"],
+)
