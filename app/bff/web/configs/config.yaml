@@ -22,7 +22,7 @@ server:
 client:
   registry:
     enabled: true
-    endpoints: [ 127.0.0.1:2379 ]
+    endpoints: [ registry.leyramu.top:2379 ]
     namespace: /lersosa/dev/services
   grpc:
     system:
@@ -57,6 +57,6 @@ client:
 data:
   redis:
     addr: redis.leyramu.top:6379
-    password: Zcx@223852//
+    password: ’******‘
     read_timeout: 0.2s
     write_timeout: 0.2s
